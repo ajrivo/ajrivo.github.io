@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="7" fill="#0D1117"/>
+  <rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="#7AA2F7" stroke-opacity="0.4" stroke-width="1"/>
+  <!-- ghost body with wavy hem -->
+  <path d="M7 27V14.5C7 9.8 10.9 6 16 6s9 3.8 9 8.5V27l-2.25-2.2L20.5 27l-2.25-2.2L16 27l-2.25-2.2L11.5 27l-2.25-2.2z" fill="#E6EDF3"/>
+  <!-- eyes -->
+  <ellipse cx="12.8" cy="14" rx="1.7" ry="2.2" fill="#0D1117"/>
+  <ellipse cx="19.2" cy="14" rx="1.7" ry="2.2" fill="#0D1117"/>
+  <circle cx="13.3" cy="13.2" r="0.6" fill="#fff"/>
+  <circle cx="19.7" cy="13.2" r="0.6" fill="#fff"/>
+  <!-- cheeks -->
+  <circle cx="10.2" cy="17.6" r="1.2" fill="#F7768E" fill-opacity="0.55"/>
+  <circle cx="21.8" cy="17.6" r="1.2" fill="#F7768E" fill-opacity="0.55"/>
+  <!-- prompt in the mouth: > and cursor -->
+  <path d="M13.4 18.4l2 1.5-2 1.5" fill="none" stroke="#73DACA" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="16.6" y="21" width="2.8" height="1.1" rx="0.4" fill="#E0AF68"/>
+</svg>
