@@ -2,6 +2,7 @@
 
 import { glossary as baseGlossary } from "./glossary.js";
 import { ezaGlossary } from "./eza.js";
+import { terminal } from "./terminal.js";
 
 // h("div", { class: "x", onclick: fn }, child, "text") -> element
 export function h(tag, props, ...children) {
@@ -222,7 +223,7 @@ export function commandBlock(text) {
   );
 }
 
-export function sampleBlock(sample, open = false) {
+export function sampleBlock(command, sample, open = false) {
   if (!sample) return null;
   return h(
     "div",
@@ -232,7 +233,7 @@ export function sampleBlock(sample, open = false) {
       { class: "sample-label" },
       sample.output.trim() ? "You should see something like" : "Nothing prints. That is what success looks like.",
     ),
-    sample.output.trim() ? h("pre", { class: "output", tabindex: "0" }, sample.output) : null,
+    sample.output.trim() ? terminal(command, sample.output) : null,
     h(
       "details",
       { class: "explain", open },

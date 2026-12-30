@@ -76,7 +76,9 @@ function live(title, initial, controls, result) {
       const r = result(state);
       const wasOpen = output.querySelector("details")?.open;
       output.replaceChildren(
-        ...[commandBlock(r.cmd), r.explain && h("p", null, r.explain), sampleBlock(r.sample, wasOpen)].filter(Boolean),
+        ...[commandBlock(r.cmd), r.explain && h("p", null, r.explain), sampleBlock(r.cmd, r.sample, wasOpen)].filter(
+          Boolean,
+        ),
       );
     };
     const when = (el, test) => (conditional.push([el, test]), el);
@@ -385,7 +387,7 @@ export const builders = {
               ),
               h("p", null, shown.about),
               commandBlock(shown.look),
-              sampleBlock(cmd.folderSamples[shown.path]),
+              sampleBlock(shown.look, cmd.folderSamples[shown.path]),
             ]
           : []),
       );
