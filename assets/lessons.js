@@ -249,7 +249,7 @@ A letter this command does not have, such as ls -z, prints an error such as ille
     tags: "gotcha zshrc source temporary history",
     command: "source ~/.zshrc",
     description:
-      "An alias or a variable lasts until you close the tab, unless the same line is in `~/.zshrc`. Run `source ~/.zshrc` afterward. Zsh also forgets old commands across new tabs until history is saved. That switch is in Setup.",
+      "An alias or a variable lasts until you close the tab, unless the same line is in `~/.zshrc`. Run `source ~/.zshrc` afterward. Zsh also forgets old commands across new tabs until history is saved. The [startup-file builder](#zshrc-builder) has that switch.",
     sample: {
       output: "",
       read: `source prints nothing when the file has no echo lines.
@@ -336,7 +336,7 @@ no such file or directory would mean the path was wrong. Silence means it worked
     tags: "mkdir playground safe",
     command: "mkdir -p ~/playground && cd ~/playground",
     description:
-      "Creates `playground` inside your home folder if it is missing, then moves you into it. A safe place to try the later commands.",
+      "Creates `playground` inside your home folder if it is missing, then moves you into it. A safe place to try things.",
     sample: {
       output: "",
       read: `No output means playground exists and you are inside it.
@@ -1151,7 +1151,7 @@ This searched your command history, not a file.`,
     tags: "grep context notes.txt exception",
     command: "grep -n -C 1 'Exception' practice/notes.txt",
     description:
-      "Uses the same notes.txt. -C 1 prints one line before the match and one line after it. You named one file, so grep does not repeat notes.txt on every row.",
+      "This searches the practice folder from the example above. -C 1 prints one line before the match and one line after it. You named one file, so grep does not repeat notes.txt on every row.",
     sample: {
       output: `2-Call mom
 3:Exception: out of milk
@@ -1242,7 +1242,7 @@ HTTP is the word in the format string. 200 is the status. OK. 404 would mean not
     command: "btm --battery --process_memory_as_value",
     description:
       "Adds a battery widget and shows exact MB/GB per process instead of percentages. Run `btm -b` for a compact, classic `top`-style layout.",
-    note: "Alias idea: `alias top='btm --battery'` (included in the .zshrc Builder below).",
+    note: "Alias idea: `alias top='btm --battery'` (included in the [startup-file builder](#zshrc-builder)).",
     sample: {
       output: `CPU  [||||    ] 12%
 PID   CPU%  COMMAND
@@ -1569,7 +1569,7 @@ The tab is waiting, not frozen.
 Ctrl+C prints ^C, then %. Sleep is allowed again after that.`,
     },
   },
-  // ---- cards written for the step-by-step tabs ----
+  // ---- more cards ----
   "which-shell": {
     title: "Check which shell you are in",
     tags: "shell zsh echo which",
@@ -1638,7 +1638,7 @@ grep -n 'error' notes.txt`,
     title: "Make a file with something to match",
     tags: "regex practice file printf",
     command: `printf '%s\\n' 'Buy milk' 'Call mom' 'error: disk full' 'ERROR: timeout' 'notes.txt' 'color and colour' 'port 404' > shapes.txt`,
-    description: "Seven short lines, close to the ones in the tester above.",
+    description: "Seven short lines, close to the ones in the [tester](#regex-try).",
     sample: { output: "", read: "No output means the file was written. `cat shapes.txt` prints it back." },
   },
   "regex-or": {

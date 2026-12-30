@@ -1,4 +1,4 @@
-// The Examples tab: small jobs done by stringing commands together.
+// The Recipes area: small jobs done by stringing commands together.
 // Same card shape as lessons.js, plus parts: [[piece of the command, what it does], ...].
 
 export const exampleCards = {
@@ -11,7 +11,7 @@ printf 'Review notes\\nTODO @dana reply to legal\\n' > tuesday.md
 printf 'id,team,status\\n101,billing,open\\n102,search,closed\\n103,billing,open\\n104,search,open\\n105,billing,closed\\n' > tickets.csv
 ls`,
     description:
-      "Two sets of meeting notes and one small spreadsheet. The examples use these files, so your screen should match the samples.",
+      "Two sets of meeting notes and one small spreadsheet. The recipes on this page use them, so your screen should match the samples.",
     sample: {
       output: "monday.md\ntickets.csv\ntuesday.md",
       read: "`mkdir` and `printf` print nothing. The three names come from `ls`.\nRunning this again puts the three files back the way they started.",
@@ -179,7 +179,7 @@ ls`,
     command: `cd ~/projects
 zip -r "website-refresh-$(date +%Y-%m-%d).zip" website-refresh -x '*.DS_Store'`,
     description:
-      "The date goes in the filename, so each day gets its own copy. `-x` leaves out the hidden files Finder adds. The project must exist first, so run the example above this one.",
+      "The date goes in the filename, so each day gets its own copy. `-x` leaves out the hidden files Finder adds. The project must exist first. The recipe that sets up project folders makes one.",
     sample: {
       output: `  adding: website-refresh/ (stored 0%)
   adding: website-refresh/notes/ (stored 0%)
@@ -214,7 +214,7 @@ zip -r "website-refresh-$(date +%Y-%m-%d).zip" website-refresh -x '*.DS_Store'`,
   git -C "\${repo%/.git}" status -sb
 done`,
     description:
-      "Good for the start or end of a day. It expects the layout from the [Git tab](#git-clone), `~/code/person/project`. It only looks and changes nothing.",
+      "Good for the start or end of a day. It expects the layout from [Get a project folder](#git-clone), `~/code/person/project`. It only looks and changes nothing.",
     parts: [
       ["for repo in ~/code/*/*/.git; do ... done", "Runs the lines in the middle once for each project it finds."],
       ["${repo%/.git}", "The same path with `/.git` cut off the end."],
@@ -304,7 +304,7 @@ done < links.txt`,
 }
 today`,
     description:
-      "This joins the to-do search and the work log from earlier. Point it at your own notes by changing `~/playground/work`.",
+      "This joins the [to-do search](#ex-todos) and the [work log](#ex-log). Point it at your own notes by changing `~/playground/work`.",
     sample: {
       output: `Tuesday 10 March
 --- To do
@@ -349,68 +349,66 @@ export const exampleTables = {
 
 export const examplesTab = {
   id: "examples",
-  label: "Examples",
+  label: "Recipes",
   icon: "link",
-  title: "Put commands together to get work done",
-  lead: "Each example is a small job, such as collecting to-dos, writing a status update, or tidying a folder. Go straight to the one you need, copy it, and change the names to yours.",
-  steps: [
+  lead: "Small jobs done by joining commands together. Copy one and change the names to yours.",
+  topics: [
     {
       id: "ex-start",
-      title: "How commands join up",
-      why: "Every example here is ordinary commands with one of these between them.",
-      blocks: [{ table: "ex-joiners" }, { do: "ex-practice" }],
+      title: "Join commands together",
+      why: "Every recipe is ordinary commands with one of these marks between them.",
+      means: [{ table: "ex-joiners" }],
+      build: ["join"],
     },
     {
       id: "ex-todos",
       title: "Keep track of to-dos",
       why: "Leave to-dos in the notes where they came up, and let a search collect them.",
-      blocks: [{ do: "ex-todo-list" }, { do: "ex-todo-count" }, { do: "ex-todo-send" }],
+      setup: "ex-practice",
+      examples: ["ex-todo-list", "ex-todo-count", "ex-todo-send"],
     },
     {
       id: "ex-log",
       title: "Keep a work log",
       why: "Note things as you finish them, and standups and reviews are half written already.",
-      blocks: [{ do: "ex-log-did" }, { do: "ex-log-today" }],
+      setup: "ex-practice",
+      examples: ["ex-log-did", "ex-log-today"],
     },
     {
       id: "ex-lists",
       title: "Get answers from a spreadsheet or list",
       why: "Most tools can export a CSV file, which is plain text with a comma between columns.",
-      blocks: [
-        { do: "ex-csv-count" },
-        { do: "ex-csv-filter" },
-        { watch: "ex-csv-commas" },
-        { do: "ex-list-compare" },
-      ],
+      setup: "ex-practice",
+      examples: ["ex-csv-count", "ex-csv-filter", "ex-list-compare"],
+      wrong: ["ex-csv-commas"],
     },
     {
       id: "ex-files",
       title: "Set up, send, and tidy files",
       why: "These replace a lot of clicking around in Finder.",
-      blocks: [{ do: "ex-new-project" }, { do: "ex-zip-dated" }, { do: "ex-tidy-downloads" }],
+      examples: ["ex-new-project", "ex-zip-dated", "ex-tidy-downloads"],
     },
     {
       id: "ex-git",
       title: "Manage your Git projects",
-      why: "Check on everything, send a change up, and report on it. New to Git? Start with [the Git tab](#git).",
-      blocks: [{ do: "ex-git-all" }, { do: "ex-git-ship" }, { do: "ex-git-week" }],
+      why: "Check on everything, send a change up, and report on it. New to Git? Start with [saving a snapshot](#git-save).",
+      examples: ["ex-git-all", "ex-git-ship", "ex-git-week"],
     },
     {
       id: "ex-web",
       title: "Check a list of links",
       why: "Useful before you send a newsletter, a document, or a release note.",
-      blocks: [{ do: "ex-links" }],
+      examples: ["ex-links"],
     },
     {
       id: "ex-day",
       title: "Turn it into one command",
       why: "When you keep running the same few lines, give them a name.",
-      blocks: [
-        { do: "ex-today" },
-        {
-          note: "To keep `did`, `newproject`, or `today` for new tabs, paste the function at the bottom of `~/.zshrc`, then run `source ~/.zshrc`. [Back that file up](#config-files) first.",
-        },
+      means: [
+        "A function is a named group of commands. To keep one for new tabs, paste it at the bottom of `~/.zshrc`, then run `source ~/.zshrc`. [Back that file up](#config-files) first.",
       ],
+      setup: "ex-practice",
+      examples: ["ex-today"],
     },
   ],
 };

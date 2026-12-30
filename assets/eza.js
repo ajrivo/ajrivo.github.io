@@ -10,7 +10,7 @@ export const ezaCards = {
     sample: {
       output:
         "/opt/homebrew/bin/eza\neza - A modern, maintained replacement for ls\nv0.23.5 [+git]\nhttps://github.com/eza-community/eza",
-      read: "The first line is the program's path. `/opt/homebrew/bin` is an Apple Silicon Mac. An Intel Mac shows `/usr/local/bin`.\n`v0.23.5` is the version. Yours may be newer.\n`[+git]` means this copy can show Git status. You need that in step 4.\n`eza not found` means open a new tab and try again. Still missing? Run `brew install eza`.",
+      read: "The first line is the program's path. `/opt/homebrew/bin` is an Apple Silicon Mac. An Intel Mac shows `/usr/local/bin`.\n`v0.23.5` is the version. Yours may be newer.\n`[+git]` means this copy can show Git status. The Git column needs it.\n`eza not found` means open a new tab and try again. Still missing? Run `brew install eza`.",
     },
   },
   "eza-practice": {
@@ -19,7 +19,7 @@ export const ezaCards = {
     command:
       "mkdir -p ~/playground/notes-app/{src,docs,node_modules/pkg}\ncd ~/playground/notes-app\nprintf 'Buy milk\\nCall mom\\n' > notes.txt\nprintf '# Notes\\n' > README.md\nprintf 'console.log(\"hi\")\\n' > src/app.js\nprintf 'How to use it\\n' > docs/guide.md\nprintf 'node_modules/\\n' > .gitignore",
     description:
-      "Every example on this page runs in this folder, so your screen should match the samples. Nothing outside `~/playground` changes.",
+      "The eza examples run in this folder, so your screen should match the samples. Nothing outside `~/playground` changes.",
     sample: {
       output: "",
       read: "No output means the folders and files were made.\nThe braces in `{src,docs,node_modules/pkg}` make three folders in one go.\nRun `pwd`. It should end in `playground/notes-app`.",
@@ -61,15 +61,15 @@ export const ezaCards = {
     },
   },
   "eza-lt-error": {
-    title: "Make the classic mistake once",
+    title: "`eza -lt` stops with an error",
     tags: "eza ls -lt error time field newest sort",
     command: "eza -lt",
     description:
-      "`ls -lt` means newest first. In eza, `-t` asks **which date to show**, so it stops and waits for a word. See the error here so it does not surprise you later.",
+      "`ls -lt` means newest first. In eza, `-t` asks **which date to show**, so it stops and waits for a word.",
     sample: {
       output:
         "\x1b[1m\x1b[31merror:\x1b[0m a value is required for '\x1b[33m--time <FIELD>\x1b[0m' but none was supplied\n  [possible values: \x1b[32mmodified\x1b[0m, \x1b[32mchanged\x1b[0m, \x1b[32maccessed\x1b[0m, \x1b[32mcreated\x1b[0m]\n\nFor more information, try '\x1b[1m--help\x1b[0m'.",
-      read: "Nothing broke. eza did not list anything.\n`--time` is the long name of `-t`. It wants one of the four words in the brackets.\nTo sort by date, use `-s modified`. That is the next command.",
+      read: "Nothing broke. eza did not list anything.\n`--time` is the long name of `-t`. It wants one of the four words in the brackets.\nTo sort by date, use `-s modified`. ",
     },
   },
   "eza-newest": {
@@ -351,7 +351,7 @@ export function buildEzaAliases(selected, mode) {
   return mode === "save" ? `cat >> ~/.zshrc <<'EOF'\n\n${block}\nEOF` : block;
 }
 
-// Goes into the startup-file builder in Setup. Skips itself on a machine without eza.
+// Goes into the startup-file builder. Skips itself on a machine without eza.
 export const ezaZshrcBlock = [
   "# --- eza listings (replaces ll and la when eza is installed) ---",
   "if command -v eza >/dev/null; then",

@@ -429,8 +429,10 @@ main {
   gap: 28px 40px;
 }
 .single .content {
+  margin-top: 24px;
+}
+.single .lookup {
   max-width: 880px;
-  margin-top: 32px;
 }
 .intro {
   grid-column: 1 / -1;
@@ -490,14 +492,122 @@ h2 code,
   background: var(--surface-container-highest);
   color: var(--on-surface);
 }
-/* ---- a section ---- */
-.step {
+/* ---- a topic page ---- */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.topic .intro {
+  padding-top: 0;
+}
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.jump .btn {
+  min-height: 44px;
+}
+.part {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  margin-top: 48px;
 }
-.step + .step {
-  margin-top: 56px;
+.sources {
+  grid-column: 2;
+}
+.setup {
+  border-radius: 12px;
+  background: var(--surface-container);
+}
+.setup > summary {
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 8px 20px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+/* ---- front page ---- */
+.jobs {
+  columns: 3 300px;
+  column-gap: 40px;
+}
+.job-group {
+  break-inside: avoid;
+  padding-bottom: 32px;
+}
+.job-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.job-group h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.job-group h3 a:hover {
+  text-decoration: underline;
+}
+.job-group h3 .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+}
+.job-group > p {
+  margin: 4px 0 6px;
+}
+.job-group li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--outline-variant) 55%, transparent);
+}
+.job-group li a {
+  flex: 1;
+  padding: 9px 0;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.job-group li a:hover {
+  text-decoration: underline;
+}
+.job-group li code {
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+.tag {
+  padding: 1px 10px;
+  border-radius: 10px;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.alert {
+  display: flex;
+  gap: 12px;
+  max-width: none;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--warn);
+  color: var(--on-warn);
+}
+.alert code {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.unknown dt code {
+  outline: 2px dashed var(--outline);
+}
+.parts dt code {
+  white-space: pre-wrap;
 }
 h2 {
   font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.625rem);
@@ -518,7 +628,7 @@ h3 {
 .why code {
   color: var(--on-surface);
 }
-/* Lessons sit on the page. Only tools and warnings get a surface of their own. */
+/* Examples sit on the page. Only tools and warnings get a surface of their own. */
 .task,
 .watch {
   display: grid;
@@ -935,9 +1045,18 @@ td {
   font-weight: 600;
   font-size: 0.9375rem;
 }
+.field textarea {
+  min-height: 60px;
+  padding-block: 14px !important;
+  resize: vertical;
+  line-height: 1.6;
+  color: inherit;
+}
 .field input {
-  width: 100%;
   height: 56px;
+}
+.field :is(input, textarea) {
+  width: 100%;
   padding: 0 20px;
   border: 2px solid var(--outline);
   border-radius: var(--r-m);
@@ -945,11 +1064,11 @@ td {
   font-size: 1rem;
   font-weight: 500;
 }
-.builder .field input {
+.builder .field :is(input, textarea) {
   font-family: var(--mono);
   font-size: 0.9375rem;
 }
-.field input:focus {
+.field :is(input, textarea):focus {
   outline: none;
   border-color: var(--primary);
   box-shadow: inset 0 0 0 1px var(--primary);
@@ -1132,7 +1251,7 @@ mark {
 .flags h3 code {
   font-size: 0.9375rem;
 }
-.step > .entry {
+.part > .entry {
   padding: 20px 24px;
   border-radius: var(--r-l);
   background: var(--surface-container-low);
@@ -1253,6 +1372,9 @@ mark {
   .guided {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
+  }
+  .sources {
+    grid-column: 1;
   }
   .steps details {
     position: static;

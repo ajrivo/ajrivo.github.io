@@ -292,7 +292,7 @@ export function grepSample(pattern, path, flags) {
       match: flags.has(`-v`) ? !lineMatches(r, e, flags) : lineMatches(r, e, flags),
     })),
     c = s.filter((e) => e.match),
-    l = `notes.txt is the file from the printf above this builder. Line 1 is Buy milk. Line 2 is Call mom. Line 3 is Exception: out of milk. Line 4 is Email the notes.`;
+    l = `notes.txt is the file from the printf at the top of this builder. Line 1 is Buy milk. Line 2 is Call mom. Line 3 is Exception: out of milk. Line 4 is Email the notes.`;
   if (flags.has(`-l`))
     return {
       output: c.length ? a : ``,
@@ -356,7 +356,7 @@ ${c.length} is how many lines matched. It is not a line number.
 `;
           })
           .join(``) +
-        "The colon inside `Exception: out of milk` belongs to that sentence, not to grep.\nnotes.txt is the file from the printf above this builder. Line 1 is Buy milk. Line 2 is Call mom. Line 3 is Exception: out of milk. Line 4 is Email the notes.",
+        "The colon inside `Exception: out of milk` belongs to that sentence, not to grep.\nnotes.txt is the file from the printf at the top of this builder. Line 1 is Buy milk. Line 2 is Call mom. Line 3 is Exception: out of milk. Line 4 is Email the notes.",
     };
   }
   let u = flags.has(`-n`);
@@ -390,7 +390,7 @@ ${c.length} is how many lines matched. It is not a line number.
         ? `
 `
         : ``) +
-      "The colon in `Exception: out of milk` is part of the sentence.\nnotes.txt is the file from the printf above this builder. Line 1 is Buy milk. Line 2 is Call mom. Line 3 is Exception: out of milk. Line 4 is Email the notes.",
+      "The colon in `Exception: out of milk` is part of the sentence.\nnotes.txt is the file from the printf at the top of this builder. Line 1 is Buy milk. Line 2 is Call mom. Line 3 is Exception: out of milk. Line 4 is Email the notes.",
   };
 }
 export function buildCurl(method, url, token, body, flags) {
@@ -786,7 +786,7 @@ Exception: out of milk
 Email the notes`,
         read: `cat prints the inside of the file, not the name. You already typed notes.txt.
 Line 1 is Buy milk. Line 2 is Call mom. Line 3 is Exception: out of milk. The colon after Exception is part of the sentence. Line 4 is Email the notes.
-cat adds no numbers. The file is unchanged. Create it with the printf in the grep lesson if cat says no such file.`,
+cat adds no numbers. The file is unchanged. Create it with the printf on the Search one file page if cat says no such file.`,
       },
     };
   }
@@ -1424,3 +1424,189 @@ export const regexLines = [
       means: `A backslash makes the next mark ordinary. This matches the filename notes.txt. It does not match notesXtxt, because X is not a period.`,
     },
   ];
+
+// ---- builders that need no sample output ---------------------------------
+
+// Quote a path only when it needs it. A quoted ~ would stop meaning home, so it stays outside.
+export function pathArg(value, fallback) {
+  const path = value.trim() || fallback;
+  if (/^[\w@%+=:,./~-]+$/.test(path)) return path;
+  return path.startsWith("~/") ? `~/'${escapeSingle(path.slice(2))}'` : `'${escapeSingle(path)}'`;
+}
+const branchName = (value, fallback) =>
+  value
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^\w./-]/g, "")
+    .replace(/^[-./]+/, "") || fallback;
+
+// ---- join: what to do with a command's output ----
+
+export const joinGoals = [
+  { id: "save", label: "Save it to a file", hint: "Replaces the file" },
+  { id: "append", label: "Add it to a file", hint: "Keeps what is there" },
+  { id: "search", label: "Keep matching lines", hint: "Hides the rest" },
+  { id: "count", label: "Count the lines", hint: "Prints one number" },
+  { id: "unique", label: "Sort and drop repeats", hint: "One of each line" },
+  { id: "copy", label: "Copy it", hint: "To your clipboard" },
+  { id: "page", label: "Read it page by page", hint: "Press q to leave" },
+  { id: "then", label: "Run something after", hint: "Only if this worked" },
+];
+export function buildJoin(goal, first, file, word, next) {
+  const a = first.trim() || "ls";
+  const f = pathArg(file, "out.txt");
+  return {
+    save: [`${a} > ${f}`, `Saves the output in ${f}. If the file already exists, its old contents are gone. Nothing prints.`],
+    append: [`${a} >> ${f}`, `Adds the output to the end of ${f}, and makes the file if it is missing. Nothing prints.`],
+    search: [`${a} | grep -i ${quoted(word, "milk")}`, "Shows only the lines that contain the word. -i ignores capitals."],
+    count: [`${a} | wc -l`, "Prints how many lines came out."],
+    unique: [`${a} | sort | uniq`, "Sorts the lines, then folds repeats into one. uniq only sees repeats that touch, so sort goes first."],
+    copy: [`${a} | pbcopy`, "Puts the output on your clipboard. Nothing prints. Paste it with Cmd+V."],
+    page: [`${a} | less`, "Opens the output in a reader. Space moves down a page, and q leaves."],
+    then: [`${a} && ${next.trim() || "ls"}`, "Runs the second command only if the first one worked."],
+  }[goal].reduce((cmd, explain) => ({ cmd, explain }));
+}
+
+// ---- eza ----
+
+export const ezaOptions = {
+  list: [
+    { value: "-l", label: "details", on: true },
+    { value: "-h", label: "header row", needsLong: true, on: true },
+    { value: "-a", label: "hidden files" },
+    { value: "--group-directories-first", label: "folders first", on: true },
+    { value: "--icons=auto", label: "icons", on: true },
+    { value: "--git", label: "Git column", needsLong: true },
+  ],
+  tree: [
+    { value: "-a", label: "hidden files" },
+    { value: "-D", label: "folders only" },
+    { value: "--git-ignore", label: "skip what .gitignore lists", on: true },
+    { value: "--icons=auto", label: "icons" },
+  ],
+  sort: [
+    { value: "-r", label: "largest, newest, or Z first", on: true },
+    { value: "--total-size", label: "add up folders" },
+    { value: "-D", label: "folders only" },
+    { value: "-a", label: "hidden files" },
+  ],
+};
+export const ezaSorts = [
+  { value: "size", label: "Size" },
+  { value: "modified", label: "Last changed" },
+  { value: "name", label: "Name" },
+  { value: "extension", label: "Kind of file" },
+];
+export function buildEzaList(kind, flags, folder, level, sort) {
+  const chosen = ezaOptions[kind].filter((o) => flags.has(o.value));
+  const long = kind === "sort" || flags.has("-l") || chosen.some((o) => o.needsLong);
+  const depth = String(Math.max(1, Math.min(99, parseInt(level, 10) || 2)));
+  const parts = ["eza"];
+  if (kind === "tree") parts.push("-T", "-L", depth);
+  else if (long) parts.push("-l");
+  if (kind === "sort") parts.push("-s", sort);
+  parts.push(...chosen.map((o) => o.value).filter((v) => v !== "-l"));
+  const where = pathArg(folder, ".");
+  if (where !== ".") parts.push(where);
+  const place = where === "." ? "the folder you are in" : where;
+  const what = {
+    list: `Lists ${place}.${long && !flags.has("-l") ? " The header row and the Git column only show in the detailed list, so -l is added for you." : ""}`,
+    tree: `Draws ${place} as a tree, ${depth} ${depth === "1" ? "level" : "levels"} deep.`,
+    sort: `Lists ${place}, sorted by ${{ size: "size", modified: "the date it last changed", name: "name", extension: "kind of file" }[sort]}.${flags.has("-r") ? "" : " Without -r, the largest or newest lands at the bottom, next to your prompt."}`,
+  }[kind];
+  return { cmd: parts.join(" "), explain: what };
+}
+
+// ---- curl, when you only want to read ----
+
+export const fetchGoals = [
+  { id: "page", label: "Read the page", hint: "Prints the body" },
+  { id: "status", label: "Check that it works", hint: "Prints 200 or 404" },
+  { id: "headers", label: "See the headers", hint: "Type, date, server" },
+  { id: "save", label: "Save it to a file", hint: "You pick the name" },
+  { id: "json", label: "Tidy up JSON", hint: "One field per line" },
+];
+export function buildFetch(goal, url, file) {
+  const u = quoted(url, "https://example.com");
+  return {
+    page: [`curl -sSL ${u}`, "-sS hides the progress meter but keeps errors. -L follows the address if it moved."],
+    status: [
+      `curl -sSL -o /dev/null -w '%{http_code}\\n' ${u}`,
+      "Throws the page away and prints only the status. 200 is OK. 404 is not found. 000 means no answer at all.",
+    ],
+    headers: [`curl -sSIL ${u}`, "-I asks for the headers only. If the address moved, you see one block for each stop."],
+    save: [`curl -L -o ${pathArg(file, "page.html")} ${u}`, "Saves the answer under the name you chose, in the folder you are in. It replaces a file with that name."],
+    json: [`curl -sSL ${u} | python3 -m json.tool`, "Prints the JSON with one field per line. Expecting value means the answer was not JSON."],
+  }[goal].reduce((cmd, explain) => ({ cmd, explain }));
+}
+
+// ---- git: pick what you want, get the commands ----
+// Each goal: fields it needs, and commands(values) -> [command, explanation].
+
+const FIELDS = {
+  file: ["File", "notes.txt", (v) => pathArg(v, "notes.txt")],
+  message: ["What changed, in a few words", "Add shopping list", (v) => quoted(v, "Add shopping list")],
+  branch: ["Branch name", "try-sorting", (v) => branchName(v, "try-sorting")],
+  url: ["Repository address", "https://github.com/ada/notes.git", (v) => pathArg(v, "https://github.com/ada/notes.git")],
+  id: ["Commit id from git log", "6b91b9a", (v) => v.trim().replace(/[^0-9a-fA-F]/g, "") || "6b91b9a"],
+};
+export const gitFields = FIELDS;
+export const gitGoals = {
+  save: [
+    {
+      id: "one",
+      label: "Save one file",
+      hint: "The rest stays out",
+      fields: ["file", "message"],
+      make: (v) => [`git add ${v.file}\ngit commit -m ${v.message}`, "Stages the file, then saves the snapshot on this computer. Nothing is uploaded."],
+    },
+    {
+      id: "all",
+      label: "Save everything",
+      hint: "Every change in this folder",
+      fields: ["message"],
+      make: (v) => [`git add .\ngit status\ngit commit -m ${v.message}`, "Stages every change in this folder. Read the list from git status before you run the last line."],
+    },
+    { id: "status", label: "See where I am", hint: "Changes nothing", fields: [], make: () => ["git status", "Names your branch, the files you changed, and what is staged."] },
+    { id: "diff", label: "See what I changed", hint: "Line by line", fields: [], make: () => ["git diff\ngit diff --staged", "The first shows edits you have not staged. The second shows what the next commit will save. Press q if a reader opens."] },
+  ],
+  sync: [
+    { id: "check", label: "Check for new work", hint: "Files stay as they are", fields: [], make: () => ["git fetch\ngit status", "Downloads the news, then says whether you are ahead or behind."] },
+    { id: "get", label: "Get their work", hint: "Updates your files", fields: [], make: () => ["git pull", "Downloads new commits and adds them to your branch. Commit or stash your own edits first."] },
+    { id: "send", label: "Send my commits", hint: "Uploads this branch", fields: [], make: () => ["git push", "Uploads every commit on this branch that the internet copy does not have."] },
+    {
+      id: "branch",
+      label: "Send a new branch",
+      hint: "First time only",
+      fields: ["branch"],
+      make: (v) => [`git push -u origin ${v.branch}`, "Uploads the branch and links it, so plain git push works after this."],
+    },
+    {
+      id: "first",
+      label: "Connect to GitHub",
+      hint: "For a git init project",
+      fields: ["url"],
+      make: (v) => [`git remote add origin ${v.url}\ngit push -u origin main`, "Make an empty repository on GitHub first, then use its address here."],
+    },
+  ],
+  branch: [
+    { id: "start", label: "Start a branch", hint: "And move to it", fields: ["branch"], make: (v) => [`git switch -c ${v.branch}`, "Makes the branch from where you are now and moves you onto it."] },
+    { id: "move", label: "Move to a branch", hint: "One that exists", fields: ["branch"], make: (v) => [`git switch ${v.branch}`, "Your files change to match that branch. Commit your edits first."] },
+    { id: "list", label: "See my branches", hint: "Changes nothing", fields: [], make: () => ["git branch", "The star marks the branch you are on."] },
+    { id: "merge", label: "Bring it into main", hint: "The idea worked", fields: ["branch"], make: (v) => [`git switch main\ngit merge ${v.branch}`, "Moves to main, then adds the branch's commits to it."] },
+    { id: "delete", label: "Delete a branch", hint: "After merging", fields: ["branch"], make: (v) => [`git switch main\ngit branch -d ${v.branch}`, "Git refuses if the branch has work that is not merged, so this is safe to try."] },
+  ],
+  undo: [
+    { id: "edit", label: "Undo an edit", hint: "Not staged yet", fields: ["file"], make: (v) => [`git diff ${v.file}\ngit restore ${v.file}`, "You lose the edit for good. Git never had a copy. Read the diff before you run the second line."] },
+    { id: "unstage", label: "Unstage a file", hint: "Added by mistake", fields: ["file"], make: (v) => [`git restore --staged ${v.file}`, "You lose nothing. The edit stays in the file."] },
+    { id: "message", label: "Fix the last message", hint: "Not pushed yet", fields: ["message"], make: (v) => [`git commit --amend -m ${v.message}`, "You lose the old message. Anything staged right now joins the commit too."] },
+    { id: "commit", label: "Undo the last commit", hint: "Not pushed yet", fields: [], make: () => ["git reset --soft HEAD~1", "You lose the commit but keep its changes, staged and ready to commit again. It does not work on a project's first commit."] },
+    { id: "pushed", label: "Undo a pushed commit", hint: "Adds a new commit", fields: ["id"], make: (v) => [`git log --oneline -5\ngit revert --no-edit ${v.id}`, "You lose nothing. A new commit does the opposite of the old one. Run the first line to find the id."] },
+    { id: "stash", label: "Put work aside", hint: "Bring it back later", fields: [], make: () => ["git stash", "You lose nothing. Run git stash pop when you want the edits back. New files that Git does not track yet stay where they are."] },
+  ],
+};
+export function buildGit(area, goal, values) {
+  const clean = Object.fromEntries(Object.entries(FIELDS).map(([key, [, , fix]]) => [key, fix(values[key])]));
+  const [cmd, explain] = gitGoals[area].find((g) => g.id === goal).make(clean);
+  return { cmd, explain };
+}
