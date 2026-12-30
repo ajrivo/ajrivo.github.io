@@ -3,7 +3,7 @@
 import { glossary as baseGlossary } from "./glossary.js";
 import { ezaGlossary } from "./eza.js";
 import { exampleGlossary } from "./examples.js";
-import { terminal } from "./terminal.js";
+import { terminalOutput } from "./terminal.js";
 
 // h("div", { class: "x", onclick: fn }, child, "text") -> element
 export function h(tag, props, ...children) {
@@ -207,7 +207,9 @@ function explain(entries) {
   sheet.showModal();
 }
 
-export function commandBlock(text) {
+// One Ghostty window: the command after its prompt, then what it prints.
+// `file` marks lines that belong in a file, so they get the file's name and no prompt.
+export function terminalWindow(text, sample, file) {
   const code = tokens(text).map((t) =>
     t.entries?.length
       ? h(
@@ -217,30 +219,28 @@ export function commandBlock(text) {
         )
       : t.text,
   );
+  const output = sample?.output.trim();
   return h(
     "div",
-    { class: "command" },
-    h("pre", null, code),
-    copyButton(() => text),
+    { class: "window" },
+    text.trim() &&
+      h(
+        "div",
+        { class: "window-command" },
+        !file && h("span", { class: "prompt", "aria-hidden": "true" }, "%"),
+        h("div", { class: "window-text" }, file && h("p", { class: "window-file" }, `Goes in ${file}`), h("pre", null, code)),
+        copyButton(() => text),
+      ),
+    output && terminalOutput(text, sample.output),
+    sample && !output && !file && h("p", { class: "window-silent" }, "Prints nothing. That is normal."),
   );
 }
 
-export function sampleBlock(command, sample, open = false) {
-  if (!sample) return null;
-  return h(
-    "div",
-    { class: "sample" },
-    h(
-      "p",
-      { class: "sample-label" },
-      sample.output.trim() ? "You should see something like" : "Nothing prints. That is what success looks like.",
-    ),
-    sample.output.trim() ? terminal(command, sample.output) : null,
-    h(
-      "details",
-      { class: "explain", open },
-      h("summary", null, "What it means", icon("down")),
-      h("p", null, rich(sample.read)),
-    ),
+export const meaning = (sample, open = false) =>
+  sample &&
+  h(
+    "details",
+    { class: "explain", open },
+    h("summary", null, "What it means", icon("down")),
+    h("p", null, rich(sample.read)),
   );
-}

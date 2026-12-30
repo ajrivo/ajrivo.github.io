@@ -5,8 +5,7 @@ import { cards as baseCards, tables as baseTables } from "./lessons.js";
 import { ezaCards, ezaTables } from "./eza.js";
 import { exampleCards, exampleTables } from "./examples.js";
 import { builders, builderWords } from "./builders.js";
-import { terminal } from "./terminal.js";
-import { h, icon, rich, plain, commandBlock, sampleBlock, glossary, toast } from "./ui.js";
+import { h, icon, rich, plain, terminalWindow, meaning, glossary, toast } from "./ui.js";
 
 const cards = { ...baseCards, ...ezaCards, ...exampleCards };
 const tables = { ...baseTables, ...ezaTables, ...exampleTables };
@@ -95,10 +94,10 @@ const partsList = (parts) =>
 function cardBody(card) {
   return [
     h("p", null, rich(card.description)),
-    card.command.trim() && commandBlock(card.command),
+    terminalWindow(card.command, card.sample, card.file),
     card.parts && partsList(card.parts),
     card.note && h("p", { class: "quiet" }, rich(card.note)),
-    sampleBlock(card.command, card.sample),
+    meaning(card.sample),
   ];
 }
 
@@ -118,13 +117,13 @@ function watch(id) {
     { class: "watch" },
     h("div", { class: "task-head" }, icon("warn"), h("h3", null, title), saveButton(id)),
     h("p", null, rich(description)),
-    command.trim() && commandBlock(command),
+    command.trim() && terminalWindow(command),
     sample &&
       h(
         "details",
         { class: "explain" },
         h("summary", null, "See an example", icon("down")),
-        sample.output.trim() && terminal(command, sample.output),
+        sample.output.trim() && terminalWindow("", sample),
         h("p", null, rich(sample.read)),
       ),
   );
@@ -218,6 +217,14 @@ function block(b) {
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const goTo = (el) => el?.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
 
+// The section list stays open beside the page, and folds above it on a small screen.
+const wide = matchMedia("(min-width: 961px)");
+const foldSections = () => {
+  const list = document.querySelector(".steps details");
+  if (list) list.open = wide.matches;
+};
+wide.addEventListener("change", foldSections);
+
 // ---- views ---------------------------------------------------------------
 
 function renderTabs() {
@@ -250,10 +257,15 @@ function renderTab() {
         "nav",
         { class: "steps", "aria-label": `Sections in ${tab.label}` },
         h(
-          "ul",
-          null,
-          tab.steps.map((s) =>
-            h("li", null, h("a", { href: `#${s.id}`, "data-step": s.id }, h("span", null, rich(s.title)))),
+          "details",
+          { open: wide.matches },
+          h("summary", null, `${tab.steps.length} sections in ${tab.label}`, icon("down")),
+          h(
+            "ul",
+            null,
+            tab.steps.map((s) =>
+              h("li", null, h("a", { href: `#${s.id}`, "data-step": s.id }, h("span", null, rich(s.title)))),
+            ),
           ),
         ),
       ),
@@ -443,6 +455,7 @@ function route() {
   clearSearch();
   tab = next;
   if (!same || entry) renderTab();
+  foldSections();
   const target = entry || stepHome.has(hash) ? $(hash) : null;
   for (const el of document.querySelectorAll(".entry.target")) el.classList.remove("target");
   if (!target) return scrollTo({ top: 0, behavior: "auto" });

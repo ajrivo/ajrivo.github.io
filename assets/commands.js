@@ -114,6 +114,12 @@ export const grepFlags = [
       defaultOn: true,
     },
     {
+      key: `tab`,
+      title: `Tab accepts gray text`,
+      sub: `Tab takes the suggestion, or completes a name when there is none`,
+      defaultOn: false,
+    },
+    {
       key: `brew`,
       title: `Homebrew shortcuts`,
       sub: `Adds brewup and brewbackup`,
@@ -175,6 +181,16 @@ export const grepFlags = [
 # Right arrow accepts the gray text.
 ZSH_SUGGEST="$(brew --prefix 2>/dev/null)/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 [ -f "$ZSH_SUGGEST" ] && source "$ZSH_SUGGEST"`,
+    tab: `# --- Tab accepts the gray text, or completes a name ---
+_tab_accept_or_complete() {
+  if [[ -n $POSTDISPLAY ]]; then
+    zle autosuggest-accept
+  else
+    zle expand-or-complete
+  fi
+}
+zle -N _tab_accept_or_complete
+bindkey '^I' _tab_accept_or_complete`,
     brew: `# --- Homebrew Maintenance ---
 alias brewup='brew update && brew upgrade && brew cleanup'
 alias brewbackup='brew bundle dump --file=~/Brewfile --force'`,
@@ -606,6 +622,7 @@ Close the tab and it is gone, unless the line is saved in a file Zsh reads at st
         }
       : {
           cmd: o,
+          file: `~/.zshrc`,
           explain: `Paste this line into ~/.zshrc (open it with: open -e ~/.zshrc), save, then run: source ~/.zshrc`,
           sample: s,
         };
