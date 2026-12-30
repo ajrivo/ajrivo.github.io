@@ -26,7 +26,7 @@ export const tabs = [
         why: "Zsh runs the line you type. Ghostty is only the window around it. These three commands look and change nothing, so they are safe to run anywhere.",
         blocks: [
           {
-            note: "The terminal boxes show output in Ghostty's default colors. If you picked a theme, yours will use that theme's colors instead.",
+            note: "In each dark box, the line after `%` is the command and the lines below it are what prints. Copy leaves the `%` out. The boxes use Ghostty's default colors, so a theme will look different.",
           },
           { do: "gotcha-prompt" },
           { do: "which-shell" },
@@ -200,6 +200,12 @@ export const tabs = [
             label: "Ideas worth stealing",
           },
         ],
+      },
+      {
+        id: "tab-or-arrow",
+        title: "Tab or right arrow",
+        why: "Tab finishes names. The right arrow accepts the gray text ahead of your cursor. If Tab seems to do nothing, you are probably looking at gray text.",
+        blocks: [{ table: "tab-or-arrow" }, { do: "gray-install" }, { do: "tab-accept" }],
       },
       {
         id: "zsh-power",

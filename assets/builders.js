@@ -3,7 +3,7 @@
 
 import * as cmd from "./commands.js";
 import { buildEzaAliases, ezaAliases } from "./eza.js";
-import { h, icon, rich, copyButton, commandBlock, sampleBlock, toast } from "./ui.js";
+import { h, icon, rich, copyButton, terminalWindow, meaning, toast } from "./ui.js";
 
 let groupCount = 0;
 
@@ -76,9 +76,11 @@ function live(title, initial, controls, result) {
       const r = result(state);
       const wasOpen = output.querySelector("details")?.open;
       output.replaceChildren(
-        ...[commandBlock(r.cmd), r.explain && h("p", null, r.explain), sampleBlock(r.cmd, r.sample, wasOpen)].filter(
-          Boolean,
-        ),
+        ...[
+          terminalWindow(r.cmd, r.sample, r.file),
+          r.explain && h("p", null, r.explain),
+          meaning(r.sample, wasOpen),
+        ].filter(Boolean),
       );
     };
     const when = (el, test) => (conditional.push([el, test]), el);
@@ -187,7 +189,7 @@ export const builders = {
       () => ({ pattern: "milk", path: "notes.txt", flags: defaults(cmd.grepFlags) }),
       (s, { set, update }) => [
         h("p", null, "The sample uses this four-line file. Make it first."),
-        commandBlock("printf 'Buy milk\\nCall mom\\nException: out of milk\\nEmail the notes\\n' > notes.txt"),
+        terminalWindow("printf 'Buy milk\\nCall mom\\nException: out of milk\\nEmail the notes\\n' > notes.txt"),
         h(
           "div",
           { class: "fields" },
@@ -292,6 +294,7 @@ export const builders = {
       ],
       (s) => ({
         cmd: buildEzaAliases(s.picked, s.mode),
+        file: s.mode === "lines" ? "~/.zshrc" : null,
         explain:
           s.mode === "save"
             ? "Paste the whole block at the prompt and press Enter. Everything between the two EOF marks goes to the bottom of ~/.zshrc. It prints nothing. Paste it once: a second paste adds a second copy."
@@ -386,8 +389,8 @@ export const builders = {
                 h("span", { class: `tone tone-${shown.tone}` }, cmd.folderTones[shown.tone]),
               ),
               h("p", null, shown.about),
-              commandBlock(shown.look),
-              sampleBlock(shown.look, cmd.folderSamples[shown.path]),
+              terminalWindow(shown.look, cmd.folderSamples[shown.path]),
+              meaning(cmd.folderSamples[shown.path]),
             ]
           : []),
       );
@@ -498,7 +501,7 @@ export const builders = {
           null,
           rich("The same pattern in the terminal. `-E` makes these marks work, and `-n` adds line numbers."),
         ),
-        commandBlock(`grep -n -E${ignoreCase ? " -i" : ""} '${cmd.escapeSingle(pattern)}' shapes.txt`),
+        terminalWindow(`grep -n -E${ignoreCase ? " -i" : ""} '${cmd.escapeSingle(pattern)}' shapes.txt`),
       );
     }
     const caps = choices(

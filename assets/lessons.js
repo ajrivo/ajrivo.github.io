@@ -8,6 +8,7 @@ export const cards = {
     command: "cd Dow",
     description:
       "Type the first letters, then press {{Tab}}. Zsh fills in `Downloads` if that is the only match. Press {{Tab}} twice when several names match.",
+    note: "Tab does nothing to gray text ahead of your cursor. That is a separate feature, and the right arrow accepts it. [Tab or right arrow](#tab-or-arrow) explains both.",
     sample: {
       output: "cd Downloads/",
       read: `This is the line after Tab, before you press Enter. It is not a printout.
@@ -1315,6 +1316,7 @@ Nothing was upgraded. If brew is missing, the first line is command not found an
   "zsh-case-comp": {
     title: "Case-insensitive Tab completion",
     tags: "zsh autocomplete tab case insensitive zstyle compinit",
+    file: "~/.zshrc",
     command: `autoload -Uz compinit && compinit
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'`,
     description: "Typing `cd doc` then {{Tab}} completes to `Documents/` without needing capital letters.",
@@ -1328,6 +1330,7 @@ A complaint about insecure directories means a folder in your path is writable b
   "zsh-history-opts": {
     title: "Shared history across Ghostty tabs",
     tags: "zsh history share duplicates space secrets",
+    file: "~/.zshrc",
     command: `HISTSIZE=10000
 SAVEHIST=10000
 setopt SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE`,
@@ -1352,12 +1355,42 @@ They last for this tab only, unless the same lines are in ~/.zshrc.`,
 After that, typing ~/Downloads alone changes folder. AUTO_PUSHD then prints a stack: the new folder, then the one you left.`,
     },
   },
+  "gray-install": {
+    title: "Turn on the gray text",
+    tags: "zsh autosuggestions gray suggestion install brew history",
+    command: "brew install zsh-autosuggestions",
+    description:
+      "The gray text comes from a small add-on called zsh-autosuggestions. Already seeing it? Skip this. If not, install it, then keep **Gray suggestions** ticked in the [startup file builder](#zshrc-builder). That part loads it each time a tab opens.",
+  },
+  "tab-accept": {
+    title: "Make Tab accept the gray text too",
+    tags: "zsh autosuggestions tab accept gray suggestion bindkey right arrow",
+    file: "~/.zshrc",
+    command: `_tab_accept_or_complete() {
+  if [[ -n $POSTDISPLAY ]]; then
+    zle autosuggest-accept
+  else
+    zle expand-or-complete
+  fi
+}
+zle -N _tab_accept_or_complete
+bindkey '^I' _tab_accept_or_complete`,
+    description:
+      "Paste this at the bottom of `~/.zshrc`, below the line that loads the add-on. Save, then run `source ~/.zshrc`. The builder has the same thing as **Tab accepts gray text**, so use one or the other.",
+    parts: [
+      ["$POSTDISPLAY", "Holds the gray text. The `-n` in front asks whether there is any."],
+      ["autosuggest-accept", "There is some, so take it."],
+      ["expand-or-complete", "There is none, so do what Tab normally does."],
+      ["'^I'", "The code your Mac sends when you press {{Tab}}."],
+    ],
+    note: "While gray text is showing, Tab takes it and will not complete a name. Type until the gray text is gone, then press Tab. If you use fzf or another tool that takes over Tab, this replaces its Tab key.",
+  },
   "zsh-autosuggest-tip": {
-    title: "Accept autocomplete suggestions",
-    tags: "zsh autocomplete autosuggestions right arrow accept",
+    title: "Walk backward through Tab matches",
+    tags: "zsh autocomplete shift tab reverse menu",
     command: "bindkey '^[[Z' reverse-menu-complete",
     description:
-      "Lets {{Shift}}+{{Tab}} walk backward through completion menus. Press {{Right Arrow}} or {{Ctrl}}+{{E}} to accept grayed-out history suggestions.",
+      "When several names match, {{Tab}} moves forward through them. This makes {{Shift}}+{{Tab}} move back.",
     sample: {
       output: "",
       read: `bindkey prints nothing when the key is accepted.
@@ -1724,6 +1757,23 @@ export const tables = {
           "Ghostty font, theme, opacity, and keybinds",
           "Press {{Cmd}}+{{,}} inside Ghostty",
         ],
+      },
+    ],
+  },
+  "tab-or-arrow": {
+    headers: ["Press", "What it does", "Where it looks"],
+    rows: [
+      {
+        tags: "tab complete name file folder",
+        cells: ["{{Tab}}", "Finishes the name you are typing", "Files, folders, and commands on your Mac"],
+      },
+      {
+        tags: "right arrow accept gray suggestion autosuggestions",
+        cells: ["{{→}}", "Accepts all of the gray text", "Commands you ran before"],
+      },
+      {
+        tags: "ctrl r search history",
+        cells: ["{{Ctrl}}+{{R}}", "Searches for an older command", "Commands you ran before"],
       },
     ],
   },

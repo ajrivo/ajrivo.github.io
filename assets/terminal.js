@@ -96,11 +96,5 @@ function paint(command, output) {
   return output;
 }
 
-export function terminal(command, output) {
-  return h(
-    "div",
-    { class: "terminal", role: "group", "aria-label": "Example output in Ghostty" },
-    h("div", { class: "terminal-bar", "aria-hidden": "true" }, h("i"), h("i"), h("i")),
-    h("pre", { tabindex: "0" }, draw(paint(command, output))),
-  );
-}
+export const terminalOutput = (command, output) =>
+  h("pre", { class: "window-output", tabindex: "0", "aria-label": "Example output" }, draw(paint(command, output)));
