@@ -3,11 +3,12 @@
 
 import * as cmd from "./commands.js";
 import { buildEzaAliases, ezaAliases } from "./eza.js";
-import { h, icon, rich, copyButton, terminalWindow, meaning, toast } from "./ui.js";
+import { explainCommand } from "./explain.js";
+import { h, icon, rich, copyButton, terminalWindow, meaning, toast, glossaryMeaning } from "./ui.js";
 
 let groupCount = 0;
 
-function panel(title, controls, { reset, actions } = {}) {
+function panel(title, controls, { reset, resetLabel = "Reset" } = {}) {
   return h(
     "div",
     { class: "builder" },
@@ -15,8 +16,7 @@ function panel(title, controls, { reset, actions } = {}) {
       "div",
       { class: "builder-head" },
       h("h3", null, title),
-      actions,
-      reset && h("button", { type: "button", class: "btn btn-text", onclick: reset }, "Reset"),
+      reset && h("button", { type: "button", class: "btn btn-text", onclick: reset }, resetLabel),
     ),
     controls,
   );
@@ -90,6 +90,160 @@ function live(title, initial, controls, result) {
   };
   draw();
   return root;
+}
+
+const goalCards = (goals, s, set) =>
+  choices(
+    goals.map((g) => ({ value: g.id, label: g.label, sub: g.hint })),
+    "radio",
+    (v) => v === s.goal,
+    set("goal"),
+    "cards",
+  );
+
+const grepBuilder = (start) =>
+  live(
+    "Build a search",
+    () => ({ ...start, flags: new Set(start.flags) }),
+    (s, { set, update }) => [
+      h("p", null, "The sample searches this four-line file. Make it if you want your screen to match."),
+      terminalWindow(
+        start.path === "notes.txt"
+          ? `printf '${cmd.practiceLines.join("\\n")}\\n' > notes.txt`
+          : `mkdir -p practice\nprintf '${cmd.practiceLines.join("\\n")}\\n' > practice/notes.txt`,
+      ),
+      h(
+        "div",
+        { class: "fields" },
+        field("Search for", s.pattern, set("pattern")),
+        field("File or folder", s.path, set("path")),
+      ),
+      choices(
+        cmd.grepFlags.map((f) => ({ value: f.value, code: f.value, label: f.label })),
+        "checkbox",
+        (v) => s.flags.has(v),
+        (v, on) => (toggle(s.flags, v, on), update()),
+      ),
+    ],
+    (s) => cmd.buildGrep(s.pattern, s.path, s.flags),
+  );
+
+const joinBuilder = (start) =>
+  live(
+    "Join two commands",
+    () => ({ file: "out.txt", next: "ls", ...start }),
+    (s, { set, when }) => [
+      field("First command", s.first, set("first")),
+      h("p", { class: "quiet" }, "What should happen to its output?"),
+      goalCards(cmd.joinGoals, s, set),
+      when(field("File name", s.file, set("file")), (x) => x.goal === "save" || x.goal === "append"),
+      when(field("Word to look for", s.word, set("word")), (x) => x.goal === "search"),
+      when(field("Second command", s.next, set("next")), (x) => x.goal === "then"),
+    ],
+    (s) => cmd.buildJoin(s.goal, s.first, s.file, s.word, s.next),
+  );
+
+const ezaBuilder = (title, kind) =>
+  live(
+    title,
+    () => ({
+      flags: new Set(cmd.ezaOptions[kind].filter((o) => o.on).map((o) => o.value)),
+      folder: ".",
+      level: "2",
+      sort: "size",
+    }),
+    (s, { set, update }) => [
+      kind === "sort" && choices(cmd.ezaSorts, "radio", (v) => v === s.sort, set("sort"), "segmented"),
+      h(
+        "div",
+        { class: "fields" },
+        field("Folder. A dot means the one you are in", s.folder, set("folder")),
+        kind === "tree" && field("Levels deep", s.level, set("level"), { inputmode: "numeric" }),
+      ),
+      choices(
+        cmd.ezaOptions[kind].map((o) => ({ value: o.value, code: o.value, label: o.label })),
+        "checkbox",
+        (v) => s.flags.has(v),
+        (v, on) => (toggle(s.flags, v, on), update()),
+      ),
+    ],
+    (s) => cmd.buildEzaList(kind, s.flags, s.folder, s.level, s.sort),
+  );
+
+const gitBuilder = (title, area) => {
+  const goals = cmd.gitGoals[area];
+  const needs = (x, key) => goals.find((g) => g.id === x.goal).fields.includes(key);
+  return live(
+    title,
+    () => ({
+      goal: goals[0].id,
+      ...Object.fromEntries(Object.entries(cmd.gitFields).map(([key, [, start]]) => [key, start])),
+    }),
+    (s, { set, when }) => [
+      goalCards(goals, s, set),
+      Object.entries(cmd.gitFields)
+        .filter(([key]) => goals.some((g) => g.fields.includes(key)))
+        .map(([key, [label]]) => when(field(label, s[key], set(key)), (x) => needs(x, key))),
+    ],
+    (s) => cmd.buildGit(area, s.goal, s),
+  );
+};
+
+const SAMPLES = [
+  ["Search your notes", "grep -rn 'TODO' ~/notes | sort > todo.txt"],
+  ["Install script", "curl -fsSL https://example.com/install.sh | sh"],
+  ["Find large files", "find ~/Downloads -type f -size +100M"],
+  ["Save in Git", 'git add . && git commit -m "Fix typo" && git push'],
+];
+function explainBuilder() {
+  const out = h("div", { class: "result", "aria-live": "polite" });
+  const box = h("textarea", {
+    rows: "2",
+    spellcheck: "false",
+    autocomplete: "off",
+    autocapitalize: "off",
+    placeholder: "Paste a command here",
+    oninput: () => draw(),
+  });
+  const draw = () => {
+    box.style.height = "auto";
+    if (box.scrollHeight) box.style.height = `${Math.min(box.scrollHeight + 4, 320)}px`;
+    const { pieces, warnings } = explainCommand(box.value, glossaryMeaning);
+    const unknown = pieces.filter(([, , known]) => !known).length;
+    out.replaceChildren(
+      ...warnings.map((w) => h("p", { class: "alert" }, icon("warn"), h("span", null, rich(w)))),
+      pieces.length
+        ? h(
+            "div",
+            { class: "parts" },
+            h(
+              "dl",
+              null,
+              pieces.map(([piece, does, known]) =>
+                h("div", { class: known ? null : "unknown" }, h("dt", null, h("code", null, piece)), h("dd", null, rich(does))),
+              ),
+            ),
+          )
+        : h("p", { class: "quiet" }, "Each piece will show up here with what it does."),
+      ...(unknown ? [h("p", { class: "quiet" }, "This guide does not cover every piece. Look those up before you run it.")] : []),
+    );
+  };
+  const use = (text) => ((box.value = text), draw());
+  box.value = SAMPLES[0][1];
+  draw();
+  return panel(
+    "What does this command do?",
+    [
+      h("label", { class: "field" }, h("span", null, "Command"), box),
+      h(
+        "div",
+        { class: "chips", role: "group", "aria-label": "Try one of these" },
+        SAMPLES.map(([label, text]) => h("button", { type: "button", class: "choice", onclick: () => use(text) }, label)),
+      ),
+      out,
+    ],
+    { reset: () => (use(""), box.focus()), resetLabel: "Clear" },
+  );
 }
 
 export const builders = {
@@ -183,28 +337,33 @@ export const builders = {
       (s) => cmd.buildProcess(s.goal, s.program, s.port, s.job, s.pid, s.force),
     ),
 
-  grep: () =>
+  grepFile: () => grepBuilder({ pattern: "milk", path: "notes.txt", flags: new Set(["-n", "-i"]) }),
+  grep: () => grepBuilder({ pattern: "milk|mom", path: "practice", flags: defaults(cmd.grepFlags) }),
+
+  join: () => joinBuilder({ goal: "save", first: "ls -l", word: "notes" }),
+
+  explain: explainBuilder,
+
+  ezaList: () => ezaBuilder("Build a listing", "list"),
+  ezaTree: () => ezaBuilder("Build a tree", "tree"),
+  ezaSort: () => ezaBuilder("Build a sorted list", "sort"),
+
+  curlGet: () =>
     live(
-      "Build a grep search",
-      () => ({ pattern: "milk", path: "notes.txt", flags: defaults(cmd.grepFlags) }),
-      (s, { set, update }) => [
-        h("p", null, "The sample uses this four-line file. Make it first."),
-        terminalWindow("printf 'Buy milk\\nCall mom\\nException: out of milk\\nEmail the notes\\n' > notes.txt"),
-        h(
-          "div",
-          { class: "fields" },
-          field("Search pattern", s.pattern, set("pattern")),
-          field("File or folder", s.path, set("path")),
-        ),
-        choices(
-          cmd.grepFlags.map((f) => ({ value: f.value, code: f.value, label: f.label })),
-          "checkbox",
-          (v) => s.flags.has(v),
-          (v, on) => (toggle(s.flags, v, on), update()),
-        ),
+      "Build a curl command",
+      () => ({ goal: "page", url: "https://example.com", file: "page.html" }),
+      (s, { set, when }) => [
+        goalCards(cmd.fetchGoals, s, set),
+        h("div", { class: "fields" }, field("Address", s.url, set("url"), { inputmode: "url" })),
+        when(field("Save it as", s.file, set("file")), (x) => x.goal === "save"),
       ],
-      (s) => cmd.buildGrep(s.pattern, s.path, s.flags),
+      (s) => cmd.buildFetch(s.goal, s.url, s.file),
     ),
+
+  gitSave: () => gitBuilder("Build a save", "save"),
+  gitSync: () => gitBuilder("Send or receive", "sync"),
+  gitBranch: () => gitBuilder("Work with a branch", "branch"),
+  gitUndo: () => gitBuilder("Pick your mistake", "undo"),
 
   curl: () =>
     live(
@@ -519,6 +678,17 @@ export const builders = {
 export const builderWords = {
   starter: "build command pwd ls cd cat mkdir cp mv touch nano open copy rename move file folder",
   process: "process ps jobs kill caffeinate lsof port pid stop force awake",
+  explain: "explain what does this command mean decode paste read",
+  join: "join pipe redirect output save append file count sort copy clipboard filter then",
+  ezaList: "eza list folder details hidden icons git builder",
+  ezaTree: "eza tree levels depth builder",
+  ezaSort: "eza sort biggest largest newest size modified builder",
+  curlGet: "curl fetch page status headers save download json builder",
+  gitSave: "git add commit save status diff builder",
+  gitSync: "git push pull fetch remote send get upload download builder",
+  gitBranch: "git branch switch merge delete create builder",
+  gitUndo: "git undo commit edit restore unstage amend reset revert stash mistake builder",
+  grepFile: "grep builder pattern line numbers ignore case whole word count context",
   grep: "grep builder pattern recursive line numbers ignore case whole word count context",
   curl: "curl builder http method post get put patch delete head bearer token json",
   alias: "alias creator shortcut nickname zshrc append",

@@ -34,6 +34,7 @@ const ICONS = {
   moon: "M20 14.500A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.500z",
   copy: "M9 9h10v11H9zM5 15V4h10",
   check: "M5 12.500l4.5 4.500L19 7.5",
+  help: "M9 9a3 3 0 1 1 4.200 2.750c-.8.4-1.200.9-1.200 1.750v.5M12 17.300v.2M12 21.500a9.5 9.5 0 1 0 0-19 9.5 9.5 0 0 0 0 19z",
   close: "M6 6l12 12M18 6L6 18",
   down: "M6 9.500l6 6 6-6",
   warn: "M12 4L2.5 20h19zM12 10v4.500M12 17.300v.2",
@@ -61,7 +62,7 @@ export function rich(text) {
     if (part.startsWith("`") && part.endsWith("`") && part.length > 2) return h("code", null, part.slice(1, -1));
     if (part.startsWith("{{")) return h("kbd", null, part.slice(2, -2));
     const link = part.match(/^\[([^\]]+)\]\((#[^)]+)\)$/);
-    if (link) return h("a", { href: link[2] }, link[1]);
+    if (link) return h("a", { href: link[2] }, rich(link[1]));
     return part.split("\n").flatMap((line, i) => (i ? [h("br"), line] : [line]));
   });
 }
@@ -142,6 +143,7 @@ export const glossary = [...baseGlossary, ...ezaGlossary, ...exampleGlossary].ma
   when,
 }));
 const byLabel = new Map(glossary.map((entry) => [entry.label, entry]));
+export const glossaryMeaning = (label) => byLabel.get(label)?.means;
 
 function findFlags(command, word) {
   const exact = byLabel.get(`${command} ${word}`);
@@ -241,6 +243,6 @@ export const meaning = (sample, open = false) =>
   h(
     "details",
     { class: "explain", open },
-    h("summary", null, "What it means", icon("down")),
+    h("summary", null, "Read the output", icon("down")),
     h("p", null, rich(sample.read)),
   );
