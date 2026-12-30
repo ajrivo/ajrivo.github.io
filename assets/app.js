@@ -4,6 +4,7 @@ import { tabs } from "./tabs.js";
 import { cards as baseCards, tables as baseTables } from "./lessons.js";
 import { ezaCards, ezaTables } from "./eza.js";
 import { builders, builderWords } from "./builders.js";
+import { terminal } from "./terminal.js";
 import { h, icon, rich, plain, commandBlock, sampleBlock, glossary, toast } from "./ui.js";
 
 const cards = { ...baseCards, ...ezaCards };
@@ -105,7 +106,7 @@ function cardBody(card) {
     h("p", null, rich(card.description)),
     card.command.trim() && commandBlock(card.command),
     card.note && h("p", { class: "quiet" }, rich(card.note)),
-    sampleBlock(card.sample),
+    sampleBlock(card.command, card.sample),
   ];
 }
 
@@ -131,7 +132,7 @@ function watch(id) {
         "details",
         { class: "explain" },
         h("summary", null, "See an example", icon("down")),
-        sample.output.trim() && h("pre", { class: "output", tabindex: "0" }, sample.output),
+        sample.output.trim() && terminal(command, sample.output),
         h("p", null, rich(sample.read)),
       ),
   );
@@ -261,14 +262,14 @@ function renderProgress() {
     next
       ? h(
           "a",
-          { class: "btn btn-filled btn-large", href: `#${next.id}` },
+          { class: "btn btn-filled", href: `#${next.id}` },
           h("span", null, count ? rich(`Continue: ${next.title}`) : "Start step 1"),
         )
       : h(
           "button",
           {
             type: "button",
-            class: "btn btn-tonal btn-large",
+            class: "btn btn-tonal",
             onclick: () => {
               tab.steps.forEach((s) => done.delete(s.id));
               syncDone();
@@ -298,7 +299,7 @@ function stepFoot(step, next) {
       "button",
       {
         type: "button",
-        class: "btn btn-tonal btn-large finish",
+        class: "btn finish",
         "data-finish": step.id,
         onclick: () => {
           done.has(step.id) ? done.delete(step.id) : done.add(step.id);
@@ -308,8 +309,7 @@ function stepFoot(step, next) {
       icon("check"),
       h("span", null, "Mark step done"),
     ),
-    next &&
-      h("a", { class: "btn btn-text btn-large", href: `#${next.id}` }, h("span", null, rich(`Next: ${next.title}`))),
+    next && h("a", { class: "btn btn-text", href: `#${next.id}` }, h("span", null, rich(`Next: ${next.title}`))),
   );
 }
 

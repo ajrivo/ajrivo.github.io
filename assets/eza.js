@@ -1,5 +1,5 @@
 // The eza tab: cards, tables, glossary rows, and the alias builder.
-// Output was captured from eza 0.23.5 in the practice folder below. Permissions are shown as a Mac prints them.
+// Output was captured from eza 0.23.5 in the practice folder below, with its color codes (\x1b[...m) and icons.
 
 export const ezaCards = {
   "eza-which": {
@@ -31,8 +31,9 @@ export const ezaCards = {
     command: "eza",
     description: "Same job as `ls`, with colors by file type. In a wide window the names sit side by side.",
     sample: {
-      output: "docs\nnode_modules\nnotes.txt\nREADME.md\nsrc",
-      read: "Five names. Folders and files are different colors on your screen.\n`.gitignore` is there too, but names that start with a dot stay hidden, just like `ls`.\nCapitals do not matter to the sort, so `README.md` sits between `notes.txt` and `src`.",
+      output:
+        "\x1b[1;34mdocs\x1b[0m  \x1b[1;34mnode_modules\x1b[0m  notes.txt  \x1b[1;4;33mREADME.md\x1b[0m  \x1b[1;34msrc\x1b[0m",
+      read: "Five names. Folders are bold blue. `README.md` is yellow and underlined, because eza marks the file you should read first.\n`.gitignore` is there too, but names that start with a dot stay hidden, just like `ls`.\nCapitals do not matter to the sort, so `README.md` sits between `notes.txt` and `src`.\nIn a narrow window the names stack in a column instead.",
     },
   },
   "eza-long": {
@@ -43,7 +44,7 @@ export const ezaCards = {
       "`-l` is the long list. `-h` adds a **header row**, so you can see what each column is. Sizes are already easy to read without a flag.",
     sample: {
       output:
-        "Permissions Size User Date Modified Name\ndrwxr-xr-x     - ada  30 Dec 14:04  docs\ndrwxr-xr-x     - ada  30 Dec 14:04  node_modules\n.rw-r--r--    18 ada  30 Dec 14:04  notes.txt\n.rw-r--r--     8 ada  30 Dec 14:04  README.md\ndrwxr-xr-x     - ada  30 Dec 14:04  src",
+        "\x1b[4mPermissions\x1b[0m \x1b[4mSize\x1b[0m \x1b[4mUser\x1b[0m \x1b[4mDate Modified\x1b[0m \x1b[4mName\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m     \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m  \x1b[34m30 Dec 14:04\x1b[0m  \x1b[1;34mdocs\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m     \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m  \x1b[34m30 Dec 14:04\x1b[0m  \x1b[1;34mnode_modules\x1b[0m\n.\x1b[1;33mr\x1b[31mw\x1b[90m-\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m    \x1b[32m18\x1b[0m \x1b[1;33mada\x1b[0m  \x1b[34m30 Dec 14:04\x1b[0m  notes.txt\n.\x1b[1;33mr\x1b[31mw\x1b[90m-\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m     \x1b[32m8\x1b[0m \x1b[1;33mada\x1b[0m  \x1b[34m30 Dec 14:04\x1b[0m  \x1b[1;4;33mREADME.md\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m     \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m  \x1b[34m30 Dec 14:04\x1b[0m  \x1b[1;34msrc\x1b[0m",
       read: "`d` at the start is a folder. A dot at the start is a file. `ls` uses a dash there instead.\n`18` is the size of `notes.txt` in bytes. Bigger files read like `2.3k` or `4.1M`.\nA dash under Size means it is a folder. eza does not add up a folder unless you ask.\n`ada` is the owner. Yours is your username.",
     },
   },
@@ -55,7 +56,7 @@ export const ezaCards = {
       "`-a` adds names that start with a dot. This is the one to use when you are looking for `.zshrc` or `.gitignore`.",
     sample: {
       output:
-        ".rw-r--r-- 14 ada 30 Dec 14:04 .gitignore\ndrwxr-xr-x  - ada 30 Dec 14:04 docs\ndrwxr-xr-x  - ada 30 Dec 14:04 node_modules\n.rw-r--r-- 18 ada 30 Dec 14:04 notes.txt\n.rw-r--r--  8 ada 30 Dec 14:04 README.md\ndrwxr-xr-x  - ada 30 Dec 14:04 src",
+        ".\x1b[1;33mr\x1b[31mw\x1b[90m-\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m \x1b[32m14\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m .gitignore\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;34mdocs\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;34mnode_modules\x1b[0m\n.\x1b[1;33mr\x1b[31mw\x1b[90m-\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m \x1b[32m18\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m notes.txt\n.\x1b[1;33mr\x1b[31mw\x1b[90m-\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m  \x1b[32m8\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;4;33mREADME.md\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;34msrc\x1b[0m",
       read: "`.gitignore` is now in the list.\n`ls -a` also prints `.` and `..`. eza leaves them out. Type `-a` twice, as in `eza -laa`, if you want them.",
     },
   },
@@ -67,7 +68,7 @@ export const ezaCards = {
       "`ls -lt` means newest first. In eza, `-t` asks **which date to show**, so it stops and waits for a word. See the error here so it does not surprise you later.",
     sample: {
       output:
-        "error: a value is required for '--time <FIELD>' but none was supplied\n  [possible values: modified, changed, accessed, created]\n\nFor more information, try '--help'.",
+        "\x1b[1m\x1b[31merror:\x1b[0m a value is required for '\x1b[33m--time <FIELD>\x1b[0m' but none was supplied\n  [possible values: \x1b[32mmodified\x1b[0m, \x1b[32mchanged\x1b[0m, \x1b[32maccessed\x1b[0m, \x1b[32mcreated\x1b[0m]\n\nFor more information, try '\x1b[1m--help\x1b[0m'.",
       read: "Nothing broke. eza did not list anything.\n`--time` is the long name of `-t`. It wants one of the four words in the brackets.\nTo sort by date, use `-s modified`. That is the next command.",
     },
   },
@@ -79,7 +80,7 @@ export const ezaCards = {
       "`-s` means sort. The newest file lands at the **bottom**, right above your prompt. Add `-r` to flip it.",
     sample: {
       output:
-        ".rw-r--r--  8 ada 28 Dec 09:00 README.md\ndrwxr-xr-x  - ada 30 Dec 14:04 node_modules\ndrwxr-xr-x  - ada 30 Dec 14:04 src\ndrwxr-xr-x  - ada 30 Dec 14:04 docs\n.rw-r--r-- 34 ada 30 Dec 14:04 notes.txt",
+        ".\x1b[1;33mr\x1b[31mw\x1b[90m-\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m  \x1b[32m8\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m28 Dec 09:00\x1b[0m \x1b[1;4;33mREADME.md\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;34mnode_modules\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;34msrc\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;34mdocs\x1b[0m\n.\x1b[1;33mr\x1b[31mw\x1b[90m-\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m \x1b[32m34\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m notes.txt",
       read: "Oldest at the top, newest at the bottom.\nIn this sample `README.md` was last changed two days earlier. You just made every file, so your order can differ.\nIn a long folder you do not have to scroll up to see what just changed.",
     },
   },
@@ -91,8 +92,8 @@ export const ezaCards = {
       "Folders move to the top. Each name gets a small icon. Ghostty has the icon font built in, so there is nothing to install.",
     sample: {
       output:
-        "drwxr-xr-x  - ada 30 Dec 14:04 docs\ndrwxr-xr-x  - ada 30 Dec 14:04 node_modules\ndrwxr-xr-x  - ada 30 Dec 14:04 src\n.rw-r--r-- 18 ada 30 Dec 14:04 notes.txt\n.rw-r--r--  8 ada 30 Dec 14:04 README.md",
-      read: "The three folders come first now.\nYour terminal shows an icon before each name. This page leaves them out.\n`auto` means icons appear on screen but not when you send the output into another command or a file.\nEmpty boxes instead of icons mean that terminal has no Nerd Font. Ghostty does.",
+        "\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[34m\ue5ff \x1b[1mdocs\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[34m\ue5fa \x1b[1mnode_modules\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[34m\u{f08de} \x1b[1msrc\x1b[0m\n.\x1b[1;33mr\x1b[31mw\x1b[90m-\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m \x1b[32m18\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \uf15c notes.txt\n.\x1b[1;33mr\x1b[31mw\x1b[90m-\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m  \x1b[32m8\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[33m\u{f00ba} \x1b[1;4mREADME.md\x1b[0m",
+      read: "The three folders come first now.\nThe small picture before each name is the icon. A folder, a text file, and a README each get their own.\n`auto` means icons appear on screen but not when you send the output into another command or a file.\nEmpty boxes instead of icons mean that terminal has no Nerd Font. Ghostty does.",
     },
   },
   "eza-git": {
@@ -103,7 +104,7 @@ export const ezaCards = {
       "The first three lines make this folder a Git project, stage one file, then edit it again. The last line lists it with a Git column.",
     sample: {
       output:
-        "drwxr-xr-x  - ada 30 Dec 14:04 -N docs\ndrwxr-xr-x  - ada 30 Dec 14:04 -I node_modules\n.rw-r--r-- 34 ada 30 Dec 14:04 NM notes.txt\n.rw-r--r--  8 ada 30 Dec 14:04 -N README.md\ndrwxr-xr-x  - ada 30 Dec 14:04 -N src",
+        "\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;90m-\x1b[0m\x1b[32mN\x1b[0m \x1b[1;34mdocs\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;90m-\x1b[0m\x1b[2mI\x1b[0m \x1b[1;34mnode_modules\x1b[0m\n.\x1b[1;33mr\x1b[31mw\x1b[90m-\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m \x1b[32m34\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[32mN\x1b[34mM\x1b[0m notes.txt\n.\x1b[1;33mr\x1b[31mw\x1b[90m-\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m  \x1b[32m8\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;90m-\x1b[0m\x1b[32mN\x1b[0m \x1b[1;4;33mREADME.md\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;90m-\x1b[0m\x1b[32mN\x1b[0m \x1b[1;34msrc\x1b[0m",
       read: "Two characters sit before each name. The left one is staged. The right one is not staged yet.\n`NM` on `notes.txt`: a new file is staged, and you changed it again after that.\n`-N` is new and not added. `-I` is ignored, because `.gitignore` lists `node_modules/`.\n`--` would mean no changes. You see that after a commit.",
     },
   },
@@ -115,7 +116,7 @@ export const ezaCards = {
       "`-T` draws the tree. `-L 2` stops two levels down. Always give it a level in a folder you do not know, or it prints everything.",
     sample: {
       output:
-        ".\n├── docs\n│   └── guide.md\n├── node_modules\n│   └── pkg\n├── notes.txt\n├── README.md\n└── src\n    └── app.js",
+        "\x1b[1;34m.\x1b[0m\n\x1b[1;90m├── \x1b[34mdocs\x1b[0m\n\x1b[1;90m│   └── \x1b[0mguide.md\n\x1b[1;90m├── \x1b[34mnode_modules\x1b[0m\n\x1b[1;90m│   └── \x1b[34mpkg\x1b[0m\n\x1b[1;90m├── \x1b[0mnotes.txt\n\x1b[1;90m├── \x1b[4;33mREADME.md\x1b[0m\n\x1b[1;90m└── \x1b[34msrc\x1b[0m\n\x1b[1;90m    └── \x1b[33mapp.js\x1b[0m",
       read: "The dot at the top is the folder you are in.\nEach step to the right is one folder deeper. `app.js` is inside `src`.",
     },
   },
@@ -126,7 +127,8 @@ export const ezaCards = {
     description:
       "`--git-ignore` skips everything your `.gitignore` lists. In a real project this is the difference between 20 lines and 20,000.",
     sample: {
-      output: ".\n├── docs\n│   └── guide.md\n├── notes.txt\n├── README.md\n└── src\n    └── app.js",
+      output:
+        "\x1b[1;34m.\x1b[0m\n\x1b[1;90m├── \x1b[34mdocs\x1b[0m\n\x1b[1;90m│   └── \x1b[0mguide.md\n\x1b[1;90m├── \x1b[0mnotes.txt\n\x1b[1;90m├── \x1b[4;33mREADME.md\x1b[0m\n\x1b[1;90m└── \x1b[34msrc\x1b[0m\n\x1b[1;90m    └── \x1b[33mapp.js\x1b[0m",
       read: "`node_modules` is gone from the picture. It is still on disk.\nThe result is short enough to paste into a message when someone asks how a project is laid out.",
     },
   },
@@ -145,7 +147,7 @@ export const ezaCards = {
       "`--total-size` adds up each folder. `-s size` sorts by size. `-r` puts the largest on top. It has to read every file, so it is slow on a huge folder.",
     sample: {
       output:
-        ".rw-r--r-- 34 ada 30 Dec 14:04 notes.txt\ndrwxr-xr-x 18 ada 30 Dec 14:04 src\ndrwxr-xr-x 14 ada 30 Dec 14:04 docs\n.rw-r--r--  8 ada 28 Dec 09:00 README.md\ndrwxr-xr-x  0 ada 30 Dec 14:04 node_modules",
+        ".\x1b[1;33mr\x1b[31mw\x1b[90m-\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m \x1b[32m34\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m notes.txt\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m \x1b[32m18\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;34msrc\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m \x1b[32m14\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;34mdocs\x1b[0m\n.\x1b[1;33mr\x1b[31mw\x1b[90m-\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m  \x1b[32m8\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m28 Dec 09:00\x1b[0m \x1b[1;4;33mREADME.md\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[32m0\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;34mnode_modules\x1b[0m",
       read: "Folders have a number now instead of a dash. `src` holds 18 bytes in total.\n`notes.txt` is on top because `-r` flipped the order to largest first.",
     },
   },
@@ -156,7 +158,7 @@ export const ezaCards = {
     description: "`-D` keeps folders. `-f` keeps files. Use one or the other.",
     sample: {
       output:
-        "drwxr-xr-x - ada 30 Dec 14:04 docs\ndrwxr-xr-x - ada 30 Dec 14:04 node_modules\ndrwxr-xr-x - ada 30 Dec 14:04 src",
+        "\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;34mdocs\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;34mnode_modules\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;34msrc\x1b[0m",
       read: "Only the three folders. `eza -lf` would show `notes.txt` and `README.md` instead.",
     },
   },
@@ -180,7 +182,7 @@ export const ezaCards = {
       "Reload this tab, ask Zsh what `ll` means, then use it. Other open tabs need their own `source ~/.zshrc`.",
     sample: {
       output:
-        "ll is an alias for eza -l --group-directories-first --icons=auto --git\ndrwxr-xr-x  - ada 30 Dec 14:04 -N docs\ndrwxr-xr-x  - ada 30 Dec 14:04 -I node_modules\ndrwxr-xr-x  - ada 30 Dec 14:04 -N src\n.rw-r--r-- 34 ada 30 Dec 14:04 NM notes.txt\n.rw-r--r--  8 ada 30 Dec 14:04 -N README.md",
+        "ll is an alias for eza -l --group-directories-first --icons=auto --git\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;90m-\x1b[0m\x1b[32mN\x1b[0m \x1b[34m\ue5ff \x1b[1mdocs\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;90m-\x1b[0m\x1b[2mI\x1b[0m \x1b[34m\ue5fa \x1b[1mnode_modules\x1b[0m\n\x1b[1;34md\x1b[33mr\x1b[31mw\x1b[32mx\x1b[0m\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[33mr\x1b[1;90m-\x1b[0m\x1b[32mx\x1b[0m  \x1b[1;90m-\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;90m-\x1b[0m\x1b[32mN\x1b[0m \x1b[34m\u{f08de} \x1b[1msrc\x1b[0m\n.\x1b[1;33mr\x1b[31mw\x1b[90m-\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m \x1b[32m34\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[32mN\x1b[34mM\x1b[0m \uf15c notes.txt\n.\x1b[1;33mr\x1b[31mw\x1b[90m-\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m\x1b[33mr\x1b[1;90m--\x1b[0m  \x1b[32m8\x1b[0m \x1b[1;33mada\x1b[0m \x1b[34m30 Dec 14:04\x1b[0m \x1b[1;90m-\x1b[0m\x1b[32mN\x1b[0m \x1b[33m\u{f00ba} \x1b[1;4mREADME.md\x1b[0m",
       read: "The first line is Zsh telling you what `ll` runs. The rest is `ll` running.\nIf the first line says `ls -lah`, an older `ll` sits lower in `~/.zshrc`. The last one wins. Delete the old line, or move the eza lines below it.\n`ll not found` means the lines were not saved.",
     },
   },

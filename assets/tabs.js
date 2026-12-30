@@ -22,6 +22,9 @@ export const tabs = [
         title: "Find out where you are",
         why: "Zsh runs the line you type. Ghostty is only the window around it. These three commands look and change nothing, so they are safe to run anywhere.",
         blocks: [
+          {
+            note: "The terminal boxes show output in Ghostty's default colors. If you picked a theme, yours will use that theme's colors instead.",
+          },
           { watch: "gotcha-prompt" },
           { do: "which-shell" },
           { do: "pwd-where" },
@@ -392,7 +395,13 @@ export const tabs = [
         id: "grep-first",
         title: "Search one file",
         why: "Do this inside your practice folder. The first command writes a small `notes.txt`, replacing one that is already there.",
-        blocks: [{ do: "grep-one-file" }, { do: "grep-no-match" }],
+        blocks: [
+          {
+            note: "Matches show in red once color is on. The [startup file](#zshrc-builder) turns it on for you, or type `grep --color=auto`.",
+          },
+          { do: "grep-one-file" },
+          { do: "grep-no-match" },
+        ],
       },
       {
         id: "grep-folders",
