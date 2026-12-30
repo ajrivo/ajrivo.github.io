@@ -659,7 +659,7 @@ export const starterGoals = [
   {
     id: `handoff`,
     label: `Hand it to an app`,
-    hint: `open on a Mac. Finder or TextEdit`,
+    hint: `open, for Finder or TextEdit`,
   },
   {
     id: `copy`,
@@ -684,8 +684,8 @@ drwxr-xr-x  3 ada staff  96B Dec 12 18:40 playground`,
 Each row is one name. The last column is that name.
 The first character is d for a folder or - for a file. Then three groups of rwx: owner, group, everyone else. r is read, w is write, x is enter or run, - is missing.
 The number after the permissions is a link count. 3 on . means this folder plus one child folder. A directory starts at 2, then adds one for each folder inside it. 1 on notes.txt means one name points at that file. 3 on playground means that folder has a child of its own.
-ada is the owner. staff is the group, a Mac label. Linux often shows your username there instead.
-57B is notes.txt. That is the four lines Buy milk, Call mom, Exception: out of milk, and Email the notes, including each newline. 128B, 160B, and 96B are folder sizes on a Mac. Linux often shows 4.0K for a small folder.
+ada is the owner. staff is the group every Mac account belongs to.
+57B is notes.txt. That is the four lines Buy milk, Call mom, Exception: out of milk, and Email the notes, including each newline. 128B, 160B, and 96B are folder sizes.
 The date is when it last changed.
 notes.txt is a file. playground is a folder. . is this folder. .. is the parent, one level up.`;
 export function buildStarter(goal, showHidden, folder, file, from, to, openHow) {
@@ -697,7 +697,7 @@ export function buildStarter(goal, showHidden, folder, file, from, to, openHow) 
         output: `/Users/ada/Downloads`,
         read: `One line. This is the folder you are in. It starts with /.
 Users is the Mac accounts folder. ada is the account in this example. Yours is your username. Downloads is the folder you are standing in.
-On Linux the same idea starts with /home/ada. The last name is the folder, not a file you opened.`,
+The last name is the folder, not a file you opened.`,
       },
     };
   if (goal === `list`)
@@ -729,7 +729,7 @@ Names that start with a dot are hidden, so they are missing here. Your folder pr
       sample: {
         output: ``,
         read: `No output is normal. cd succeeded.
-Run pwd next. That line is the folder you moved to: /Users/yourname on a Mac, /home/yourname on Linux.
+Run pwd next. That line is the folder you moved to: /Users/yourname.
 An error would say no such file or directory. Silence means it worked.`,
       },
     };
@@ -823,18 +823,17 @@ If you changed the file and did not save, nano asks Y or N before it leaves.`,
     return openHow === `folder`
       ? {
           cmd: `open .`,
-          explain: `Mac only. Opens Finder on the folder you are in. The dot is that folder. Use this when you want to see the files as icons. Linux uses xdg-open . instead. open does not exist there.`,
+          explain: `Opens Finder on the folder you are in. The dot is that folder. Use this when you want to see the files as icons.`,
           sample: {
             output: ``,
             read: `No output is normal. Finder is the result.
-. is the folder pwd would print. The window shows its names.
-command not found means this is not a Mac. Try xdg-open .`,
+. is the folder pwd would print. The window shows its names.`,
           },
         }
       : openHow === `app`
         ? {
             cmd: `open -a Ghostty`,
-            explain: `Mac only. -a names the app. Ghostty is the app, from /Applications, not a file in this folder. Use this to launch a program. open https://example.com opens that address in the browser.`,
+            explain: `-a names the app. Ghostty is the app, from /Applications, not a file in this folder. Use this to launch a program. open https://example.com opens that address in the browser.`,
             sample: {
               output: ``,
               read: `No output means the app launched, or came forward if it was already running.
@@ -844,7 +843,7 @@ Unable to find application means that name is not in /Applications. Check the ca
           }
         : {
             cmd: `open -e ${e}`,
-            explain: `Mac only. -e opens ${e} in TextEdit. Use this when you want a normal window instead of nano. For a PDF or image, drop the -e and use open ${e}, which picks the default app. Before you edit ~/.zshrc this way, choose Format, then Make Plain Text. Rich text will break the shell file. Then run source ~/.zshrc. Linux has no open -e. Use nano there.`,
+            explain: `-e opens ${e} in TextEdit. Use this when you want a normal window instead of nano. For a PDF or image, drop the -e and use open ${e}, which picks the default app. Before you edit ~/.zshrc this way, choose Format, then Make Plain Text. Rich text will break the shell file. Then run source ~/.zshrc.`,
             sample: {
               output: ``,
               read: `No output means TextEdit opened. The terminal is ready for another command while the window stays open.
@@ -958,15 +957,8 @@ export const folders = [
       path: `/private`,
       title: `Where Mac hides etc, var, tmp`,
       tone: `look`,
-      about: `macOS keeps the real /etc, /var, and /tmp inside /private and leaves shortcuts at the top level. Linux machines usually don't have this folder.`,
+      about: `macOS keeps the real /etc, /var, and /tmp inside /private and leaves shortcuts at the top level.`,
       look: `ls -ld /etc /var /tmp`,
-    },
-    {
-      path: `/home`,
-      title: `Linux home folders`,
-      tone: `look`,
-      about: `On Linux, people live under /home/yourname. On a Mac this is usually empty or missing. Your files are in /Users.`,
-      look: `ls /home`,
     },
     {
       path: `/Users`,
@@ -1002,13 +994,6 @@ export const folders = [
       tone: `yours`,
       about: `Your main drive, USB sticks, and disk images show up here. This is the Mac version of 'other disks'.`,
       look: `ls /Volumes`,
-    },
-    {
-      path: `/mnt`,
-      title: `Linux mount point`,
-      tone: `look`,
-      about: `Linux tutorials mount extra disks under /mnt or /media. macOS rarely uses /mnt, and the folder may not exist. Look in /Volumes instead.`,
-      look: `ls /mnt`,
     },
     {
       path: `/dev`,
@@ -1094,7 +1079,7 @@ run
 tmp`,
       read: `Each line is a folder the system writes into while it runs. This is a Mac-shaped slice.
 log is where failure stories go. tmp is scratch. folders is a Mac cache location. db and run are bookkeeping.
-Linux has log and tmp too, and usually no folders. These are not your documents.`,
+These are not your documents.`,
     },
     "/var/log": {
       output: `-rw-r-----  1 root admin  4.2M Dec 13 09:40 wifi.log
@@ -1116,12 +1101,7 @@ lrwxr-xr-x  1 root wheel  11B Jan  1  2024 /tmp -> private/tmp
 lrwxr-xr-x  1 root wheel  11B Jan  1  2024 /var -> private/var`,
       read: `This is ls -ld, so you get one row per path you named, not the contents.
 The leading l and the arrow mean shortcut. /etc is not a folder of its own. It points at private/etc.
-11B is the length of the text private/etc. The same is true of /tmp and /var. Linux usually has real folders there and no /private.`,
-    },
-    "/home": {
-      output: `ls: /home: No such file or directory`,
-      read: `This is the usual Mac answer. /home is the path you asked for. No such file or directory means that folder is not on this disk.
-On Linux the same command prints one name per account, such as ada, and that person's files are /home/ada.`,
+11B is the length of the text private/etc. The same is true of /tmp and /var.`,
     },
     "/Users": {
       output: `Desktop
@@ -1156,19 +1136,13 @@ Your private copy is ~/Library, which this command does not list.`,
     "/Volumes": {
       output: `Macintosh HD`,
       read: `Each line is a disk that is attached right now.
-Macintosh HD is the usual name of the main drive. A USB stick shows up as another name on its own line.
-Linux uses /mnt or /media for this job, not /Volumes.`,
-    },
-    "/mnt": {
-      output: `ls: /mnt: No such file or directory`,
-      read: `That sentence is the error. /mnt is the path you asked for. No such file or directory means the folder is not on this machine.
-That is normal on a Mac. On Linux, /mnt exists and extra disks are attached under it. An empty listing, with no error, means the folder exists and nothing is mounted.`,
+Macintosh HD is the usual name of the main drive. A USB stick shows up as another name on its own line.`,
     },
     "/dev": {
       output: `crw-rw-rw-  1 root wheel  3, 2 Dec 13 09:00 /dev/null`,
       read: `One row, because you asked for one device file.
 The leading c means a character device, not a document and not a folder.
-3, 2 is the device number, not a size. Linux often shows 1, 3 instead. The numbers differ by system.
+3, 2 is the device number, not a size.
 rw-rw-rw- means everyone can write to it. Writing to /dev/null throws the data away. The last column is the name.`,
     },
     "/cores": {

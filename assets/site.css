@@ -81,7 +81,7 @@
   --r-xl: 48px;
   --spring: 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
   --fade: 180ms cubic-bezier(0.2, 0, 0, 1);
-  --bar: 136px;
+  --bar: 104px;
 }
 
 * {
@@ -307,7 +307,12 @@ label.choice {
   gap: 12px;
   max-width: 1240px;
   margin: 0 auto;
-  padding: 12px 24px 8px;
+  padding: 8px 24px 4px;
+}
+.bar .btn,
+.bar .icon-btn {
+  min-height: 44px;
+  height: 44px;
 }
 .brand {
   display: flex;
@@ -317,8 +322,12 @@ label.choice {
   text-decoration: none;
   font-weight: 800;
   font-stretch: 110%;
-  font-size: 1.125rem;
+  font-size: 1rem;
   white-space: nowrap;
+}
+.brand img {
+  width: 32px;
+  height: 32px;
 }
 .search {
   display: flex;
@@ -327,7 +336,7 @@ label.choice {
   flex: 1;
   min-width: 0;
   max-width: 480px;
-  height: 52px;
+  height: 44px;
   margin-inline: auto;
   padding: 0 16px;
   border-radius: 28px;
@@ -364,19 +373,19 @@ input::placeholder {
   gap: 4px;
   max-width: 1240px;
   margin: 0 auto;
-  padding: 4px 24px 12px;
+  padding: 0 24px 8px;
   overflow-x: auto;
   scrollbar-width: none;
 }
 .tab {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex: none;
-  height: 48px;
-  padding: 0 18px;
-  border-radius: 24px;
-  background: var(--surface-container);
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  font-size: 0.9375rem;
   color: var(--on-surface-variant);
   font-weight: 600;
   text-decoration: none;
@@ -385,8 +394,8 @@ input::placeholder {
     background-color var(--fade);
 }
 .tab .icon {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 .tab:hover {
   background: var(--surface-container-highest);
@@ -395,7 +404,7 @@ input::placeholder {
   border-radius: 12px;
 }
 .tab[aria-current] {
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--primary);
   color: var(--on-primary);
 }
@@ -415,30 +424,17 @@ main {
   max-width: 880px;
   margin: 32px auto 0;
 }
-.hero {
+.intro {
   grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px 48px;
-  padding: clamp(24px, 3vw, 36px);
-  border-radius: var(--r-xl);
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+  display: grid;
+  gap: 4px;
 }
 h1 {
-  font-size: clamp(1.875rem, 1.5rem + 1.6vw, 2.625rem);
-  font-weight: 850;
-  font-stretch: 118%;
-  line-height: 1.04;
-  letter-spacing: -0.025em;
-  max-width: 24ch;
-}
-.hero-text {
-  display: grid;
-  gap: 12px;
-  flex: 1 1 480px;
+  font-size: clamp(1.5rem, 1.35rem + 0.6vw, 1.875rem);
+  font-weight: 800;
+  font-stretch: 110%;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 h1 code,
 h2 code,
@@ -451,12 +447,9 @@ h2 code,
   font-weight: 700;
   font-size: 0.94em !important;
 }
-.hero-text > p {
-  font-size: 1.0625rem;
-  max-width: 60ch;
-}
-.hero :not(pre) > code {
-  background: color-mix(in srgb, currentColor 14%, transparent);
+.intro > p {
+  max-width: 90ch;
+  color: var(--on-surface-variant);
 }
 .steps ul {
   position: sticky;
@@ -1279,10 +1272,7 @@ mark {
   main {
     padding-inline: 12px;
   }
-  .hero {
-    border-radius: 36px;
-    padding: 28px 24px;
-  }
+  .intro,
   .step > h2,
   .why {
     padding-inline: 8px;

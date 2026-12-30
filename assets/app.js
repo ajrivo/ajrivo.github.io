@@ -238,18 +238,14 @@ function renderTabs() {
 
 function renderTab() {
   document.title = `${tab.label} · Ghostty & Zsh Field Guide`;
-  const hero = h(
-    "header",
-    { class: "hero" },
-    h("div", { class: "hero-text" }, h("h1", null, rich(tab.title)), h("p", null, rich(tab.lead))),
-  );
+  const intro = h("header", { class: "intro" }, h("h1", null, rich(tab.title)), h("p", null, rich(tab.lead)));
   if (tab.id === "index") {
     $("main").className = "single";
-    $("main").replaceChildren(hero, lookup());
+    $("main").replaceChildren(intro, lookup());
   } else {
     $("main").className = "guided";
     $("main").replaceChildren(
-      hero,
+      intro,
       h(
         "nav",
         { class: "steps", "aria-label": `Sections in ${tab.label}` },

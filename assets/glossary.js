@@ -48,7 +48,7 @@ export const glossary = [
     "cd ~",
     "flag",
     "Go to your home folder. ~ is that folder.",
-    "You want to get back to /Users/yourname on a Mac, or /home/yourname on Linux. Plain cd does the same thing.",
+    "You want to get back to /Users/yourname. Plain cd does the same thing.",
   ],
   [
     "cd -",
@@ -89,7 +89,7 @@ export const glossary = [
   [
     "open",
     "command",
-    "Mac only. Hand a file, folder, or address to an app. Linux uses xdg-open instead.",
+    "Hand a file, folder, or web address to a Mac app.",
     "You want Finder, TextEdit, or the browser, not the terminal.",
   ],
   [
@@ -99,12 +99,6 @@ export const glossary = [
     "You want a normal window for a text file. Make Plain Text before you edit ~/.zshrc.",
   ],
   ["open -a", "flag", "Launch the named app, such as Ghostty.", "You want the program itself, not a file."],
-  [
-    "xdg-open",
-    "command",
-    "Linux cousin of open. Hands a file or folder to the default app.",
-    "You are on Linux and open says command not found.",
-  ],
   [
     "cat",
     "command",
@@ -120,13 +114,13 @@ export const glossary = [
   [
     "printf",
     "command",
-    "Write the text you give it. \\n inside the quotes becomes a new line.",
-    "You are creating notes.txt with known lines. The redirect > sends those lines into the file instead of the screen.",
+    "Write exactly the text you describe. \\n becomes a new line, %s is filled by the next word, and nothing is added at the end.",
+    "You want several lines from one command, such as filling notes.txt. For one plain line, echo is shorter.",
   ],
   [
     "echo",
     "command",
-    "Print the words you give it, then a newline.",
+    "Print the words you give it, then end the line for you.",
     "You want one short line, such as echo $SHELL to see which shell you are in.",
   ],
   [
@@ -427,7 +421,7 @@ export const glossary = [
   [
     "brew",
     "command",
-    "Homebrew, the Mac installer for command-line tools. It is not on Linux.",
+    "Homebrew, the Mac installer for command-line tools.",
     "You need a program such as ripgrep that the Mac did not ship.",
   ],
   [
@@ -512,7 +506,7 @@ export const glossary = [
     "pbcopy",
     "command",
     "Mac only. Copy the text you pipe into it onto the clipboard. It prints nothing.",
-    "You want the terminal's output in a normal app. Linux uses a different clipboard command.",
+    "You want the terminal's output in a normal app.",
   ],
   [
     "chmod",
