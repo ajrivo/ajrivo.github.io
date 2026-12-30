@@ -458,39 +458,7 @@ h2 code,
 .hero :not(pre) > code {
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
-#progress {
-  display: grid;
-  gap: 16px;
-  flex: 0 1 320px;
-}
-#progress .btn {
-  justify-self: start;
-}
-#progress .btn {
-  background: var(--on-primary-container);
-  color: var(--primary-container);
-}
-.progress-text {
-  display: grid;
-  gap: 4px;
-  width: min(100%, 320px);
-  font-weight: 600;
-}
-.wave {
-  width: 100%;
-  overflow: visible;
-}
-.wave path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-.wave .wave-rest {
-  opacity: 0.28;
-}
-
-.steps ol {
+.steps ul {
   position: sticky;
   top: calc(var(--bar) + 16px);
   display: grid;
@@ -501,7 +469,7 @@ h2 code,
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  padding: 5px 12px 5px 6px;
+  padding: 5px 16px;
   border-radius: 22px;
   font-size: 0.9375rem;
   color: var(--on-surface-variant);
@@ -520,41 +488,7 @@ h2 code,
   background: var(--surface-container-highest);
   color: var(--on-surface);
 }
-.badge {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
-  font-size: 0.8125rem;
-  clip-path: var(--cookie);
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-  font-weight: 800;
-  transition: rotate 500ms cubic-bezier(0.39, 1.29, 0.35, 0.98);
-}
-.badge > * {
-  grid-area: 1 / 1;
-}
-.badge .icon {
-  visibility: hidden;
-  stroke-width: 3;
-  width: 16px;
-  height: 16px;
-}
-.badge[data-done="true"] {
-  background: var(--tertiary-container);
-  color: var(--on-tertiary-container);
-  rotate: 360deg;
-}
-.badge[data-done="true"] .icon {
-  visibility: visible;
-}
-.badge[data-done="true"] .badge-number {
-  visibility: hidden;
-}
-
-/* ---- a step ---- */
+/* ---- a section ---- */
 .step {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -562,20 +496,6 @@ h2 code,
 }
 .step + .step {
   margin-top: 56px;
-}
-.step-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.step-head .badge {
-  width: 40px;
-  height: 40px;
-  font-size: 1.0625rem;
-}
-.step-head .badge .icon {
-  width: 20px;
-  height: 20px;
 }
 h2 {
   font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.625rem);
@@ -639,6 +559,32 @@ h3 {
 }
 .subhead {
   margin-top: 24px;
+}
+.parts {
+  display: grid;
+  gap: 8px;
+  padding: 4px 0;
+}
+.parts h4 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.parts dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.parts dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 2px 20px;
+  align-items: baseline;
+}
+.parts dd {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 0.9375rem;
 }
 .command {
   display: flex;
@@ -880,21 +826,6 @@ details[open] > summary .icon {
 }
 .end {
   justify-content: flex-end;
-}
-.step-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
-}
-.finish {
-  background: var(--primary);
-  color: var(--on-primary);
-}
-.finish[aria-pressed="true"] {
-  border-radius: 16px;
-  background: var(--tertiary-container);
-  color: var(--on-tertiary-container);
 }
 .sources {
   margin-top: 56px;
@@ -1315,7 +1246,7 @@ mark {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
-  .steps ol {
+  .steps ul {
     position: static;
   }
   .steps a[aria-current] {
@@ -1352,7 +1283,7 @@ mark {
     border-radius: 36px;
     padding: 28px 24px;
   }
-  .step-head,
+  .step > h2,
   .why {
     padding-inline: 8px;
   }
@@ -1368,6 +1299,9 @@ mark {
   .subhead,
   .more > h3 {
     padding-inline: 16px;
+  }
+  .parts dl > div {
+    grid-template-columns: minmax(0, 1fr);
   }
   .command {
     flex-direction: column;

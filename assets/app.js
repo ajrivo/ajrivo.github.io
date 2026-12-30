@@ -1,14 +1,15 @@
-// Page shell: tabs, steps, search, saved commands, and progress.
+// Page shell: tabs, sections, search, and saved commands.
 
 import { tabs } from "./tabs.js";
 import { cards as baseCards, tables as baseTables } from "./lessons.js";
 import { ezaCards, ezaTables } from "./eza.js";
+import { exampleCards, exampleTables } from "./examples.js";
 import { builders, builderWords } from "./builders.js";
 import { terminal } from "./terminal.js";
 import { h, icon, rich, plain, commandBlock, sampleBlock, glossary, toast } from "./ui.js";
 
-const cards = { ...baseCards, ...ezaCards };
-const tables = { ...baseTables, ...ezaTables };
+const cards = { ...baseCards, ...ezaCards, ...exampleCards };
+const tables = { ...baseTables, ...ezaTables, ...exampleTables };
 const $ = (id) => document.getElementById(id);
 
 // ---- saved in this browser ----------------------------------------------
@@ -16,7 +17,6 @@ const $ = (id) => document.getElementById(id);
 const KEYS = {
   theme: "ghostty_zsh_guide_theme_v1",
   saved: "ghostty_zsh_guide_favs_v1",
-  done: "ghostty_zsh_guide_done_v1",
 };
 
 function readSet(key) {
@@ -37,7 +37,6 @@ const writeSet = (key, set) => store(key, JSON.stringify([...set]));
 // Two duplicate cards were merged. Keep a star someone already gave them.
 const MERGED = { "cd-prev": "trick-cd-dash", "ls-detail": "ls-here" };
 const saved = new Set([...readSet(KEYS.saved)].map((id) => MERGED[id] ?? id).filter((id) => cards[id]));
-const done = readSet(KEYS.done);
 
 // ---- state ---------------------------------------------------------------
 
@@ -48,27 +47,6 @@ let savedOnly = false;
 const stepHome = new Map(tabs.flatMap((t) => t.steps.map((s) => [s.id, t])));
 
 // ---- pieces --------------------------------------------------------------
-
-// A scalloped badge, the Material "cookie" shape.
-const cookie = (() => {
-  const points = [];
-  for (let i = 0; i <= 90; i++) {
-    const a = (i / 90) * Math.PI * 2;
-    const r = 45 + 4 * Math.cos(a * 9);
-    points.push(`${(50 + r * Math.sin(a)).toFixed(1)}% ${(50 - r * Math.cos(a)).toFixed(1)}%`);
-  }
-  return `polygon(${points.join(",")})`;
-})();
-document.documentElement.style.setProperty("--cookie", cookie);
-
-function badge(step, number) {
-  return h(
-    "span",
-    { class: "badge", "data-badge": step.id, "data-done": String(done.has(step.id)) },
-    h("span", { class: "badge-number" }, String(number)),
-    icon("check"),
-  );
-}
 
 function saveButton(id) {
   const button = h(
@@ -101,10 +79,24 @@ function syncSaved() {
   $("saved").setAttribute("aria-pressed", String(savedOnly));
 }
 
+// What each piece of a longer command does, in the order you read it.
+const partsList = (parts) =>
+  h(
+    "div",
+    { class: "parts" },
+    h("h4", null, "How it fits together"),
+    h(
+      "dl",
+      null,
+      parts.map(([piece, does]) => h("div", null, h("dt", null, h("code", null, piece)), h("dd", null, rich(does)))),
+    ),
+  );
+
 function cardBody(card) {
   return [
     h("p", null, rich(card.description)),
     card.command.trim() && commandBlock(card.command),
+    card.parts && partsList(card.parts),
     card.note && h("p", { class: "quiet" }, rich(card.note)),
     sampleBlock(card.command, card.sample),
   ];
@@ -221,97 +213,10 @@ function block(b) {
   if (b.more) return more(b.more, b.label);
 }
 
-// ---- progress ------------------------------------------------------------
+// ---- scrolling -----------------------------------------------------------
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const goTo = (el) => el?.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
-
-function wave(share) {
-  const W = 320;
-  const end = Math.round(share * W);
-  let d = "M4 10";
-  for (let x = 4; x <= Math.max(4, end - 4); x += 2) d += `L${x} ${(10 - 4 * Math.sin((x - 4) / 6.4)).toFixed(2)}`;
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", `0 0 ${W} 20`);
-  svg.setAttribute("class", "wave");
-  svg.setAttribute("aria-hidden", "true");
-  const line = (cls, path) => {
-    const p = document.createElementNS(ns, "path");
-    p.setAttribute("class", cls);
-    p.setAttribute("d", path);
-    svg.append(p);
-  };
-  if (end < W) line("wave-rest", `M${end ? end + 8 : 4} 10L${W - 4} 10`);
-  if (end) line("wave-done", d);
-  return svg;
-}
-
-function renderProgress() {
-  const box = $("progress");
-  if (!box) return;
-  const count = tab.steps.filter((s) => done.has(s.id)).length;
-  const next = tab.steps.find((s) => !done.has(s.id));
-  box.replaceChildren(
-    h(
-      "div",
-      { class: "progress-text" },
-      wave(count / tab.steps.length),
-      h("span", null, `${count} of ${tab.steps.length} steps done`),
-    ),
-    next
-      ? h(
-          "a",
-          { class: "btn btn-filled", href: `#${next.id}` },
-          h("span", null, count ? rich(`Continue: ${next.title}`) : "Start step 1"),
-        )
-      : h(
-          "button",
-          {
-            type: "button",
-            class: "btn btn-tonal",
-            onclick: () => {
-              tab.steps.forEach((s) => done.delete(s.id));
-              syncDone();
-            },
-          },
-          "Start this tab over",
-        ),
-  );
-}
-
-function syncDone() {
-  writeSet(KEYS.done, done);
-  for (const el of document.querySelectorAll("[data-badge]")) el.dataset.done = String(done.has(el.dataset.badge));
-  for (const el of document.querySelectorAll("[data-finish]")) {
-    const on = done.has(el.dataset.finish);
-    el.setAttribute("aria-pressed", String(on));
-    el.lastElementChild.textContent = on ? "Done" : "Mark step done";
-  }
-  renderProgress();
-}
-
-function stepFoot(step, next) {
-  return h(
-    "div",
-    { class: "step-foot" },
-    h(
-      "button",
-      {
-        type: "button",
-        class: "btn finish",
-        "data-finish": step.id,
-        onclick: () => {
-          done.has(step.id) ? done.delete(step.id) : done.add(step.id);
-          syncDone();
-        },
-      },
-      icon("check"),
-      h("span", null, "Mark step done"),
-    ),
-    next && h("a", { class: "btn btn-text", href: `#${next.id}` }, h("span", null, rich(`Next: ${next.title}`))),
-  );
-}
 
 // ---- views ---------------------------------------------------------------
 
@@ -337,7 +242,6 @@ function renderTab() {
     "header",
     { class: "hero" },
     h("div", { class: "hero-text" }, h("h1", null, rich(tab.title)), h("p", null, rich(tab.lead))),
-    tab.steps.length ? h("div", { id: "progress" }) : null,
   );
   if (tab.id === "index") {
     $("main").className = "single";
@@ -348,30 +252,25 @@ function renderTab() {
       hero,
       h(
         "nav",
-        { class: "steps", "aria-label": `Steps in ${tab.label}` },
+        { class: "steps", "aria-label": `Sections in ${tab.label}` },
         h(
-          "ol",
+          "ul",
           null,
-          tab.steps.map((s, i) =>
-            h(
-              "li",
-              null,
-              h("a", { href: `#${s.id}`, "data-step": s.id }, badge(s, i + 1), h("span", null, rich(s.title))),
-            ),
+          tab.steps.map((s) =>
+            h("li", null, h("a", { href: `#${s.id}`, "data-step": s.id }, h("span", null, rich(s.title)))),
           ),
         ),
       ),
       h(
         "div",
         { class: "content" },
-        tab.steps.map((s, i) =>
+        tab.steps.map((s) =>
           h(
             "section",
             { class: "step", id: s.id, "aria-labelledby": `${s.id}-title` },
-            h("div", { class: "step-head" }, badge(s, i + 1), h("h2", { id: `${s.id}-title` }, rich(s.title))),
+            h("h2", { id: `${s.id}-title` }, rich(s.title)),
             h("p", { class: "why" }, rich(s.why)),
             s.blocks.map(block),
-            stepFoot(s, tab.steps[i + 1]),
           ),
         ),
         tab.sources &&
@@ -386,7 +285,6 @@ function renderTab() {
           ),
       ),
     );
-    syncDone();
   }
   renderTabs();
   syncSaved();
@@ -466,7 +364,7 @@ function renderSearch() {
             "a",
             { class: "result-step", href: `#${s.id}` },
             h("strong", null, rich(s.title)),
-            h("span", null, "Go to this step"),
+            h("span", null, "Go to this section"),
           ),
         );
       for (const b of s.blocks) {
@@ -536,7 +434,7 @@ function refresh() {
   } else renderTab();
 }
 
-// ---- routing: #tab, #step, or #ix-entry ------------------------------------
+// ---- routing: #tab, #section, or #ix-entry ------------------------------------
 
 function route() {
   const hash = decodeURIComponent(location.hash.slice(1));
@@ -556,7 +454,7 @@ function route() {
   same ? goTo(target) : target.scrollIntoView({ block: "start" });
 }
 
-// Highlight the step you are reading.
+// Highlight the section you are reading.
 function spy() {
   let current = tab.steps[0]?.id;
   for (const s of tab.steps) {
@@ -564,7 +462,7 @@ function spy() {
     if (el && el.getBoundingClientRect().top < innerHeight * 0.4) current = s.id;
   }
   for (const a of document.querySelectorAll("[data-step]")) {
-    a.dataset.step === current ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current");
+    a.dataset.step === current ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
   }
 }
 
