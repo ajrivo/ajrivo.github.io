@@ -28,11 +28,23 @@ export const tabs = [
           {
             note: "The terminal boxes show output in Ghostty's default colors. If you picked a theme, yours will use that theme's colors instead.",
           },
-          { watch: "gotcha-prompt" },
+          { do: "gotcha-prompt" },
           { do: "which-shell" },
           { do: "pwd-where" },
           { do: "ls-here" },
           { watch: "gotcha-quiet" },
+        ],
+      },
+      {
+        id: "marks",
+        title: "Read `%`, `$`, and `#`",
+        why: "Each mark changes meaning with its position. **At the far left of your screen, it is the prompt: do not type it. Anywhere later in the line, it is part of the command: type it.**",
+        blocks: [
+          { table: "marks-left", title: "At the far left: do not type it" },
+          { watch: "mark-pasted" },
+          { watch: "mark-root" },
+          { table: "marks-inside", title: "Inside a command or a file: it belongs there" },
+          { do: "mark-dollar" },
         ],
       },
       {
@@ -49,6 +61,16 @@ export const tabs = [
           { subhead: "Need a different command? Build it here" },
           { builder: "starter" },
           { more: ["open-app", "gotcha-spaces", "gotcha-dotfiles", "gotcha-home"] },
+        ],
+      },
+      {
+        id: "echo-printf",
+        title: "Print text with `echo` or `printf`",
+        why: "Use `echo` for one plain line. Use `printf` for several lines, or when the text has to come out exactly as written.",
+        blocks: [
+          { do: "echo-printf-try" },
+          { table: "echo-printf-pick", title: "Which one to use" },
+          { watch: "printf-newline" },
         ],
       },
       {
@@ -75,13 +97,19 @@ export const tabs = [
         ],
       },
       {
+        id: "mac-swaps",
+        title: "Use a Linux tutorial on your Mac",
+        why: "Many tutorials assume Linux. Most commands are the same. These are the ones that are not.",
+        blocks: [{ table: "mac-translate" }],
+      },
+      {
         id: "filesystem",
         title: "Learn which folders are yours",
-        why: "`/` is the top of the disk, and every path starts there. Your files are in `~`, which is `/Users/yourname` on a Mac and `/home/yourname` on Linux. Pick a folder to see what it holds and whether to leave it alone.",
+        why: "`/` is the top of the disk, and every path starts there. Your files are in `~`, which is `/Users/yourname`. Pick a folder to see what it holds and whether to leave it alone.",
         blocks: [
           { builder: "fs" },
           {
-            note: "On a Mac, `/etc`, `/var`, and `/tmp` are shortcuts into `/private`. Linux puts people in `/home` and extra disks in `/mnt`. macOS uses `/Users` and `/Volumes`.",
+            note: "`/etc`, `/var`, and `/tmp` are shortcuts into `/private`. USB sticks and other disks show up in `/Volumes`.",
           },
         ],
       },
@@ -115,7 +143,7 @@ export const tabs = [
       {
         id: "bottom-brew",
         title: "Install tools with Homebrew",
-        why: "Homebrew is how a Mac installs command-line tools. On Linux the same job belongs to `apt` or `dnf`.",
+        why: "Homebrew is how a Mac installs command-line tools. Following a tutorial that says `apt`? Use `brew` instead. [More swaps like that](#mac-swaps).",
         blocks: [
           { do: "brew-install" },
           { do: "brew-upgrades" },
@@ -139,7 +167,7 @@ export const tabs = [
       {
         id: "zshrc-builder",
         title: "Build your startup file",
-        why: "`~/.zshrc` runs every time a tab opens. Pick what you want, copy it, and paste it at the bottom of that file. `open -e ~/.zshrc` opens it on a Mac.",
+        why: "`~/.zshrc` runs every time a tab opens. Pick what you want, copy it, and paste it at the bottom of that file. `open -e ~/.zshrc` opens it.",
         blocks: [
           { builder: "zshrc" },
           { do: "zshrc-check" },

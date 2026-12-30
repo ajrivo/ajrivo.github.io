@@ -39,7 +39,7 @@ If nothing changes, more than one name matches. Press Tab again to see the list.
     sample: {
       output: "/Users/ada/playground",
       read: `cd - prints the folder you returned to, as a full path. It does not print a tilde.
-Users is the Mac accounts folder. ada is the account in this example. playground is the folder. On Linux the line starts with /home.
+Users is the Mac accounts folder. ada is the account in this example. playground is the folder.
 Run it again and you flip back. no such file or directory means that folder is gone.`,
     },
   },
@@ -61,15 +61,100 @@ Flags are further down.`,
     },
   },
   "gotcha-prompt": {
-    title: "Do not type the mark already on the left",
-    tags: "gotcha prompt percent dollar",
-    command: "ls",
+    title: "Read the line that is waiting for you",
+    tags: "gotcha prompt percent dollar hash username folder",
+    command: "",
     description:
-      "A `%` or `$` already printed means Zsh is waiting. A lesson that shows `$ ls` means type `ls`. Your prompt is usually `%`. A `#` prompt means you are the administrator. Type `exit` before you try anything new.",
+      "`ada@MacBook ~ %` is an example of a prompt. Zsh prints one each time it is ready for a command. You never type any of it. Your command goes after the `%`.",
+    parts: [
+      ["ada", "Your Mac username."],
+      ["@MacBook", "The name of this Mac."],
+      ["~", "The folder you are in. `~` is your home folder. After `cd Downloads` it says `Downloads`."],
+      ["%", "Zsh is ready, and you are a normal user. Type after this."],
+    ],
     sample: {
-      output: "%",
-      read: `That % was already on the screen. Zsh printed it to say your turn.
-The command goes after it. You should not see %% unless you typed the mark.`,
+      output: "ada@MacBook ~ %",
+      read: `This is the prompt a Mac comes with. Yours shows your own name and Mac.
+If you installed a prompt theme, it may end in another mark, such as an arrow. It does the same job.
+No prompt means the last command is still running. Wait, or press Ctrl+C to stop it.`,
+    },
+  },
+  "mark-pasted": {
+    title: "Copied the mark along with the command?",
+    tags: "gotcha paste prompt dollar percent hash command not found no current job",
+    command: "",
+    description:
+      "Nothing is broken. Press {{↑}} to bring the line back, delete the mark and the space after it, and press {{Enter}}.",
+    sample: {
+      output: `ada@MacBook ~ % $ ls
+zsh: command not found: $
+ada@MacBook ~ % % ls
+fg: no current job
+ada@MacBook ~ % # ls
+zsh: command not found: #`,
+      read: `Each line has the real prompt first, then a mark that was pasted by mistake.
+$ and # fail because Zsh looks for a program with that name.
+% fails differently because % at the start of a command means a paused job, and there is none.
+The last one surprises people. # starts a comment inside a file, but Zsh does not treat it that way when you type at the prompt.`,
+    },
+  },
+  "mark-root": {
+    title: "If your own prompt ends in #, stop",
+    tags: "gotcha root administrator sudo hash prompt exit",
+    command: "",
+    description:
+      "You are now the administrator, called root. Every command can change or delete system files, and most will not ask first. You get here by running something like `sudo -s`. Type `exit` and press {{Enter}}. When the `%` is back, you are yourself again. To run one command as administrator, put `sudo` in front of it and stay at `%`.",
+    sample: {
+      output: `ada@MacBook ~ % sudo -s
+Password:
+root@MacBook ~ # exit
+ada@MacBook ~ %`,
+      read: `sudo -s started a second shell as root. The password does not show as you type.
+Two things changed: the name became root, and % became #.
+exit closed that second shell and put you back in your own.`,
+    },
+  },
+  "mark-dollar": {
+    title: "See what $ does, and how quotes change it",
+    tags: "dollar variable home single double quotes expand",
+    command: `echo "$HOME"
+echo '$HOME'`,
+    description:
+      "`$HOME` is a stored value: the path to your home folder. Zsh swaps it in before the command runs. Double quotes allow the swap. Single quotes switch it off.",
+    sample: {
+      output: `/Users/ada
+$HOME`,
+      read: `The first line is the value. Zsh replaced $HOME before echo saw it.
+The second line is the characters as you typed them. Single quotes mean leave this alone.
+That is why a price needs single quotes. echo "Costs $5" prints Costs and then nothing, because Zsh looked for a value named 5.`,
+    },
+  },
+  "echo-printf-try": {
+    title: "Print the same text both ways",
+    tags: "echo printf difference newline print text",
+    command: `echo 'Buy milk'
+printf 'Buy milk\\nCall mom\\n'`,
+    description:
+      "`echo` prints your words and ends the line for you. `printf` prints exactly what you describe and adds nothing, so you write each line ending yourself as `\\n`.",
+    sample: {
+      output: `Buy milk
+Buy milk
+Call mom`,
+      read: `The first line is echo. The next two are one printf.
+\\n is where each line ends. You do not see it, only its effect.
+This guide makes practice files with printf because one command can write several lines, and it treats \\n the same way in every shell. echo does not: in Zsh, echo 'a\\nb' prints two lines. In Bash it prints a\\nb.`,
+    },
+  },
+  "printf-newline": {
+    title: "A highlighted % at the end is a missing \\n",
+    tags: "gotcha printf percent highlighted inverse newline end of output curl",
+    command: "printf 'Buy milk'",
+    description:
+      "That `%` is not part of the output or the file. Zsh adds it to say the text stopped without ending its line. Add `\\n` before the closing quote and it goes away. You will also see it after some `curl` commands, where it is harmless.",
+    sample: {
+      output: "Buy milk\x1b[1;7m%\x1b[0m\nada@MacBook ~ %",
+      read: `The % with the solid background is the missing line ending. The plain % on the next line is your prompt.
+printf 'Buy milk\\n' prints the same words with no highlighted mark.`,
     },
   },
   "gotcha-ctrl-c": {
@@ -77,7 +162,7 @@ The command goes after it. You should not see %% unless you typed the mark.`,
     tags: "gotcha ctrl c cancel copy mac",
     command: "",
     description:
-      "Hold {{Control}} and tap {{C}} to cancel the program in front of you. On a Mac, copy in Ghostty is {{Cmd}}+{{C}}. If the prompt has not come back, the program is still running. Closing the tab stops it too.",
+      "Hold {{Control}} and tap {{C}} to cancel the program in front of you. Copy in Ghostty is {{Cmd}}+{{C}}. If the prompt has not come back, the program is still running. Closing the tab stops it too.",
     sample: {
       output: `^C
 %`,
@@ -108,7 +193,7 @@ ls`,
     sample: {
       output: `/Users/ada/playground
 notes.txt`,
-      read: `The first line is pwd: the folder you are in. /Users/ada is the home folder. playground is the folder under it. On Linux this starts with /home.
+      read: `The first line is pwd: the folder you are in. /Users/ada is the home folder. playground is the folder under it.
 notes.txt is ls. It is one file in that folder. Those are the names a later rm would hit.
 Read both before any delete.`,
     },
@@ -148,14 +233,14 @@ If the folder is missing, the quotes still make one name, and you get cd: no suc
     tags: "gotcha flags mac bsd gnu grep",
     command: "man ls",
     description:
-      "`-i` and `-I` are different. `man` or `--help` is for that one command. On a Mac, `grep`, `sed`, and `date` are not the Linux versions, so a flag from a Linux page may not exist.",
+      "`-i` and `-I` are different. `man` or `--help` is for that one command. Your Mac's `grep`, `sed`, and `date` are not the versions most web tutorials assume, so a flag you find online may not exist here.",
     sample: {
       output: `LS(1)                   General Commands Manual                  LS(1)
 
      -l      List in long format.`,
       read: `man ls opened the manual for ls. -l is defined here as long format. That definition belongs to ls only.
 Press q to leave. q is not printed.
-A letter this command does not have, such as ls -z, prints illegal option on a Mac and invalid option on Linux. ls -g is a real flag, so it is not the example.`,
+A letter this command does not have, such as ls -z, prints an error such as illegal option. ls -g is a real flag, so it is not the example.`,
     },
   },
   "gotcha-temp": {
@@ -206,12 +291,12 @@ Run ls ~ and code should be in the list. no such file before this command means 
     tags: "pwd where am i path",
     command: "pwd",
     description:
-      "On a Mac this looks like `/Users/yourname`. On Linux it looks like `/home/yourname`. If you are lost, run this first.",
+      "It looks like `/Users/yourname`. If you are lost, run this first.",
     sample: {
       output: "/Users/ada/Downloads",
       read: `One line, the folder you are in. It starts with /.
 Users is the Mac accounts folder. ada is the account in this example. Downloads is the folder you are standing in.
-On Linux the same idea starts with /home/ada. Yours will use your username, not ada.`,
+Yours will use your username, not ada.`,
     },
   },
   "ls-here": {
@@ -229,8 +314,8 @@ drwxr-xr-x  3 ada staff  96B Dec 12 18:40 playground`,
 The last column is the name. . is this folder. .. is the parent. notes.txt is a file. playground is a folder.
 The first character is d for a folder or - for a file. Then rwx three times: owner, group, everyone. r read, w write, x enter or run, - missing.
 The next number is a link count. 3 on . means this folder plus one child folder. 1 on notes.txt means one name for that file.
-ada is the owner. staff is the Mac group. Linux often prints your username there.
-57B is notes.txt: the four lines Buy milk, Call mom, Exception: out of milk, and Email the notes, counting the newline on each. 128B and 96B are Mac folder sizes. Linux often shows 4.0K. The date is the last change.`,
+ada is the owner. staff is the group every Mac account belongs to.
+57B is notes.txt: the four lines Buy milk, Call mom, Exception: out of milk, and Email the notes, counting the newline on each. 128B and 96B are folder sizes. The date is the last change.`,
     },
   },
   "cd-home": {
@@ -241,7 +326,7 @@ ada is the owner. staff is the Mac group. Linux often prints your username there
     sample: {
       output: "",
       read: `cd prints nothing when the move works.
-Run pwd next. That line is the home folder, /Users/yourname on a Mac or /home/yourname on Linux.
+Run pwd next. That line is the home folder, /Users/yourname.
 no such file or directory would mean the path was wrong. Silence means it worked.`,
     },
   },
@@ -290,16 +375,15 @@ Your version number may not be 7.2. The keys are the same.`,
   },
   "open-app": {
     title: "Hand a file to an app",
-    tags: "open textedit finder macos xdg-open",
+    tags: "open textedit finder macos",
     command: "open -e notes.txt",
     description:
-      "Mac only. Use `open` when you want a normal window. `-e` forces TextEdit. Plain `open notes.txt` uses the default app, which is right for a PDF or a picture. `open .` opens this folder in Finder. `open -a Ghostty` launches an app. On Linux there is no `open`. Use `xdg-open notes.txt`, or stay with `nano`. If you edit `~/.zshrc` in TextEdit, choose Format, then Make Plain Text, or the file can break.",
+      "Use `open` when you want a normal window. `-e` forces TextEdit. Plain `open notes.txt` uses the default app, which is right for a PDF or a picture. `open .` opens this folder in Finder. `open -a Ghostty` launches an app. If you edit `~/.zshrc` in TextEdit, choose Format, then Make Plain Text, or the file can break.",
     sample: {
       output: "",
       read: `No output means TextEdit opened. The terminal can take another command while the window stays up.
 -e forced TextEdit. notes.txt is the file. The words in the window are the file.
-The file notes.txt does not exist means the name is wrong. touch can create it first.
-command not found means this is not a Mac.`,
+The file notes.txt does not exist means the name is wrong. touch can create it first.`,
     },
   },
   "ps-you": {
@@ -312,10 +396,9 @@ command not found means this is not a Mac.`,
       output: `  PID TTY           TIME CMD
   842 ttys001    0:00.21 /Applications/Ghostty.app/Contents/MacOS/ghostty
   901 ttys001    0:00.04 -zsh`,
-      read: `This is ps -u on a Mac. Linux uses the same four columns. TTY looks like pts/0 there, and TIME looks like 00:00:01.
-The first row is the labels, not a program.
+      read: `The first row is the labels, not a program.
 PID is the number. 842 and 901 are examples. Yours will differ.
-TTY is the terminal. ttys001 is one Mac terminal tab. Both rows share it because Ghostty and Zsh are that tab.
+TTY is the terminal. ttys001 is one terminal tab. Both rows share it because Ghostty and Zsh are that tab.
 TIME is CPU time used, not the clock.
 CMD is the program. The long path is Ghostty. -zsh is the shell. The dash means it is a login shell.
 ps aux is a different command, with USER, %CPU, VSZ, and RSS added. This card is not that command.`,
@@ -438,7 +521,7 @@ git init`,
       "Use `git init` for a project that starts on your computer. Use `git clone` for one that already exists on the internet. Never both.",
     sample: {
       output: "Initialized empty Git repository in /Users/ada/code/ada/notes/.git/",
-      read: `The folder is now a Git project. On Linux the path starts with /home/ada instead.
+      read: `The folder is now a Git project.
 .git is a hidden folder inside notes. It holds every commit. Delete it and the history is gone, but your files stay.
 empty means there are no commits yet. The next steps are add and commit.`,
     },
@@ -997,8 +1080,7 @@ ls sorts the paths. ** walked into the nested folders. No lines means nothing ma
     sample: {
       output: "",
       read: `No output means the text of ~/.zshrc went to the clipboard, not the screen.
-~ is your home. .zshrc is the file. Paste somewhere else to see it.
-command not found means this Mac command, pbcopy, is not on a Linux machine.`,
+~ is your home. .zshrc is the file. Paste somewhere else to see it.`,
     },
   },
   "last-arg": {
@@ -1462,7 +1544,7 @@ Ctrl+C prints ^C, then %. Sleep is allowed again after that.`,
     description: "This guide is for Zsh. The answer should end in `zsh`.",
     sample: {
       output: "/bin/zsh",
-      read: "The last word is the shell. `zsh` is the one this guide teaches.\nOn Linux you may see `/bin/bash` or `/usr/bin/zsh`. Most of the guide works in bash too, but the startup file has a different name.",
+      read: "The last word is the shell. `zsh` is the one this guide teaches.\nZsh is the standard shell on a current Mac. If yours says `/bin/bash`, most of the guide still works, but the startup file has a different name.",
     },
   },
   "zshrc-check": {
@@ -1503,7 +1585,7 @@ Ctrl+C prints ^C, then %. Sleep is allowed again after that.`,
     command: `printf 'Buy milk\\nerror: out of milk\\nEmail the notes\\n' > notes.txt
 grep -n 'error' notes.txt`,
     description:
-      "The first line makes `notes.txt`. The word you want goes in single quotes. `-n` adds the line number.",
+      "The first line makes `notes.txt` ([why printf and not echo?](#echo-printf)). The word you want goes in single quotes. `-n` adds the line number.",
     sample: {
       output: "2:error: out of milk",
       read: "printf prints nothing. It wrote three lines into notes.txt.\n2 is the line number. Lines 1 and 3 did not match, so they are hidden.\nThe colon after 2 is grep's separator. The colon after error belongs to that sentence.\nThe filename is not printed, because you searched one file.",
@@ -1645,6 +1727,242 @@ export const tables = {
       },
     ],
   },
+  "marks-left": {
+    headers: ["You see", "What it means", "What you do"],
+    rows: [
+      {
+        tags: "prompt percent zsh left",
+        cells: [
+          "`%`",
+          "Zsh is ready. This is the normal prompt on a Mac.",
+          "Type your command after it.",
+        ],
+      },
+      {
+        tags: "prompt dollar bash tutorial left",
+        cells: [
+          "`$`",
+          "Bash is ready. Tutorials also print it to mean \"type this in a terminal\", whichever shell you use.",
+          "Type only what comes after it. `$ ls` means type `ls`.",
+        ],
+      },
+      {
+        tags: "prompt hash root administrator tutorial comment left",
+        cells: [
+          "`#`",
+          "On your screen: you are the administrator. In a tutorial: either run this as administrator, or it is a note to the reader.",
+          "On your screen, type `exit`. In a tutorial, if the rest is a plain sentence, skip it. If it is a command, it probably needs `sudo` in front.",
+        ],
+      },
+      {
+        tags: "prompt quote dquote unfinished stuck left",
+        cells: [
+          "`quote>` or `dquote>`",
+          "You opened a quote and did not close it, so Zsh is waiting for the rest.",
+          "Type the missing quote, or press {{Ctrl}}+{{C}} to start over.",
+        ],
+      },
+      {
+        tags: "prompt continuation bash tutorial left",
+        cells: [
+          "`>`",
+          "In a tutorial: the command above continues on this line.",
+          "Leave the `>` out and type the rest.",
+        ],
+      },
+    ],
+  },
+  "marks-inside": {
+    headers: ["You see", "What it means", "Example"],
+    rows: [
+      {
+        tags: "dollar variable value inside",
+        cells: [
+          "`$` then a name",
+          "Swap in a stored value.",
+          "`echo $HOME` prints `/Users/ada`",
+        ],
+      },
+      {
+        tags: "dollar parentheses command substitution inside",
+        cells: [
+          "`$( )`",
+          "Run what is inside first, then use its output.",
+          "`echo \"Today is $(date +%A)\"`",
+        ],
+      },
+      {
+        tags: "dollar question status exit inside",
+        cells: [
+          "`$?`",
+          "Did the last command work? `0` means yes.",
+          "`echo $?`",
+        ],
+      },
+      {
+        tags: "dollar regex end of line inside",
+        cells: [
+          "`$` at the end of a grep pattern",
+          "The end of a line.",
+          "`grep 'milk$' notes.txt`",
+        ],
+      },
+      {
+        tags: "percent placeholder printf date format inside",
+        cells: [
+          "`%` then a letter",
+          "A blank that the command fills in.",
+          "`date +%Y` prints the year",
+        ],
+      },
+      {
+        tags: "percent job number kill fg inside",
+        cells: [
+          "`%` then a number",
+          "A paused or background job in this tab.",
+          "`kill %1` stops job 1",
+        ],
+      },
+      {
+        tags: "hash comment note file zshrc inside",
+        cells: [
+          "`#` in a file such as `~/.zshrc`, even at the start of a line",
+          "A note for people. Zsh skips the rest of the line.",
+          "`alias ll='ls -lah'  # detailed list`",
+        ],
+      },
+      {
+        tags: "hash url color inside",
+        cells: [
+          "`#` in the middle of a word",
+          "Just a character.",
+          "`#1e1e2e` in Ghostty settings is a color",
+        ],
+      },
+    ],
+  },
+  "echo-printf-pick": {
+    headers: ["You want to", "Use", "Why"],
+    rows: [
+      {
+        tags: "echo variable value",
+        cells: [
+          "See a stored value",
+          "`echo $SHELL`",
+          "Short, and it ends the line for you.",
+        ],
+      },
+      {
+        tags: "echo append one line",
+        cells: [
+          "Add one line to a file",
+          "`echo 'Buy milk' >> notes.txt`",
+          "One plain line needs nothing more.",
+        ],
+      },
+      {
+        tags: "printf several lines file",
+        cells: [
+          "Write several lines at once",
+          "`printf 'Buy milk\\nCall mom\\n' > notes.txt`",
+          "Each `\\n` ends a line.",
+        ],
+      },
+      {
+        tags: "printf list items %s",
+        cells: [
+          "Put each item on its own line",
+          "`printf '%s\\n' milk eggs bread`",
+          "`%s` is a blank. printf repeats the pattern for every item.",
+        ],
+      },
+      {
+        tags: "printf clipboard no newline pbcopy",
+        cells: [
+          "Copy text with no line ending",
+          "`printf '%s' 'hello' | pbcopy`",
+          "echo would add a line ending that shows up when you paste.",
+        ],
+      },
+      {
+        tags: "printf percent backslash exact",
+        cells: [
+          "Print text that contains `%` or `\\`",
+          "`printf '%s\\n' '100% done'`",
+          "`%s` prints it untouched. In `printf '100% done\\n'`, printf reads the `%` as a blank and garbles the text.",
+        ],
+      },
+    ],
+  },
+  "mac-translate": {
+    headers: ["The tutorial says", "On your Mac", "Why"],
+    rows: [
+      {
+        tags: "linux apt install brew",
+        cells: [
+          "`sudo apt install tree`",
+          "`brew install tree`",
+          "Homebrew does this job, and it does not want `sudo`.",
+        ],
+      },
+      {
+        tags: "linux home users path",
+        cells: [
+          "`/home/you`",
+          "`/Users/you`",
+          "Or write `~`, which works in both.",
+        ],
+      },
+      {
+        tags: "linux bashrc zshrc",
+        cells: [
+          "`~/.bashrc`",
+          "`~/.zshrc`",
+          "Your shell is Zsh, not Bash.",
+        ],
+      },
+      {
+        tags: "linux xdg-open open",
+        cells: [
+          "`xdg-open notes.txt`",
+          "`open notes.txt`",
+          "Same job, different name.",
+        ],
+      },
+      {
+        tags: "linux xclip clipboard pbcopy",
+        cells: [
+          "`| xclip`",
+          "`| pbcopy`",
+          "`pbpaste` prints the clipboard back.",
+        ],
+      },
+      {
+        tags: "linux sed in place",
+        cells: [
+          "`sed -i 's/a/b/' f.txt`",
+          "`sed -i '' 's/a/b/' f.txt`",
+          "Mac `sed` expects a backup ending after `-i`. The empty quotes mean no backup.",
+        ],
+      },
+      {
+        tags: "linux date yesterday",
+        cells: [
+          "`date -d yesterday`",
+          "`date -v-1d`",
+          "Mac `date` moves the clock with `-v`.",
+        ],
+      },
+      {
+        tags: "linux grep perl -P",
+        cells: [
+          "`grep -P`",
+          "`grep -E`, or `rg -P`",
+          "Mac `grep` has no `-P`.",
+        ],
+      },
+    ],
+  },
   "decode-flags-1": {
     headers: ["Suffix / Symbol", "Plain Meaning"],
     rows: [
@@ -1654,7 +1972,7 @@ export const tables = {
       },
       {
         tags: "dot hidden dotfile leading period",
-        cells: ["Leading `.`", "**Hidden file** on macOS/Linux (invisible in Finder until {{Cmd}}+{{Shift}}+{{.}})"],
+        cells: ["Leading `.`", "**Hidden file** (invisible in Finder until {{Cmd}}+{{Shift}}+{{.}})"],
       },
       {
         tags: "tilde home directory path",

@@ -333,7 +333,7 @@ export const builders = {
               ? `${start}\nOn branch master\nYour branch is up to date with 'origin/master'.\n\nnothing to commit, working tree clean`
               : start,
             read:
-              `\`${repo}\` is the folder name, taken from the address. Lines that start with \`remote:\` are progress, not errors.\nThe \`/Users\` line is \`pwd\`. ada is the account in this example. On Linux it starts with \`/home\`.\n` +
+              `\`${repo}\` is the folder name, taken from the address. Lines that start with \`remote:\` are progress, not errors.\nThe \`/Users\` line is \`pwd\`. ada is the account in this example.\n` +
               (known
                 ? "This project's branch is `master`. Newer projects usually say `main`.\n`working tree clean` means you have not changed anything."
                 : "The sample stops before `git status`, because the branch name depends on the project.\n`repository not found` means that owner and name do not exist, or the project is private."),
@@ -521,7 +521,7 @@ export const builderWords = {
   alias: "alias creator shortcut nickname zshrc append",
   eza: "eza alias aliases ll la lt lnew lbig ldir cl ls zshrc builder",
   git: "git clone folder owner project",
-  fs: "filesystem root map bin sbin usr opt homebrew etc var tmp home users mnt volumes",
+  fs: "filesystem root map bin sbin usr opt homebrew etc var tmp users volumes",
   zshrc: "zshrc startup file builder history navigation grep curl safety helpers automations eza",
   regex: "regex pattern tester or start end digit dot optional escape",
 };
