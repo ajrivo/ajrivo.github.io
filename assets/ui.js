@@ -2,6 +2,7 @@
 
 import { glossary as baseGlossary } from "./glossary.js";
 import { ezaGlossary } from "./eza.js";
+import { exampleGlossary } from "./examples.js";
 import { terminal } from "./terminal.js";
 
 // h("div", { class: "x", onclick: fn }, child, "text") -> element
@@ -25,6 +26,7 @@ const ICONS = {
     "M7 8v8M7 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM7 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM17 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM17 8c0 5-5 4-9 7.5",
   cloud: "M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8zM12 21v-8M9 16l3-3 3 3",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
+  link: "M10 14a4 4 0 0 0 5.700 0l3.500-3.500a4 4 0 0 0-5.700-5.700L12 6.300M14 10a4 4 0 0 0-5.700 0l-3.500 3.500a4 4 0 0 0 5.700 5.700L12 17.700",
   asterisk: "M12 4v16M5 8l14 8M19 8L5 16",
   book: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11",
   star: "M12 3.500l2.6 5.4 5.9.8-4.3 4.1 1.05 5.900L12 16.900l-5.25 2.8 1.05-5.900L3.5 9.700l5.9-.8z",
@@ -132,7 +134,7 @@ function glossaryId(label) {
     .replace(/^-|-$/g, "");
 }
 
-export const glossary = [...baseGlossary, ...ezaGlossary].map(([label, kind, means, when]) => ({
+export const glossary = [...baseGlossary, ...ezaGlossary, ...exampleGlossary].map(([label, kind, means, when]) => ({
   id: glossaryId(label),
   label,
   kind,

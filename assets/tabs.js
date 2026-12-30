@@ -1,6 +1,7 @@
-// The shape of the guide: which tabs exist, the steps in each, and the order of the commands in a step.
+// The shape of the guide: which tabs exist, the sections in each, and the order of the commands in a section.
+// Sections are called steps in the code. The Examples tab lives in examples.js.
 //
-// Blocks inside a step:
+// Blocks inside a section:
 //   { do: "card-id" }        a command to run now
 //   { watch: "card-id" }     a trap worth knowing at this point
 //   { note: "text" }         one short aside
@@ -9,13 +10,15 @@
 //   { tree: [...] }          folder diagram
 //   { more: ["card-id"] }    kept folded until you need it
 
+import { examplesTab } from "./examples.js";
+
 export const tabs = [
   {
     id: "basics",
     label: "Basics",
     icon: "terminal",
     title: "Get around in the terminal",
-    lead: "Go top to bottom. Copy a line, press Enter, and check your screen against the sample. By the end you can move around, make files, stop a program, and look up any flag.",
+    lead: "Copy a line, press Enter, and check your screen against the sample. By the end you can move around, make files, stop a program, and look up any flag.",
     steps: [
       {
         id: "start",
@@ -247,7 +250,7 @@ export const tabs = [
     label: "Git",
     icon: "branch",
     title: "Save your work and share it",
-    lead: "Local is the folder on your computer. Remote is the copy on the internet. Follow the steps to make a project, save snapshots, send them up, and undo mistakes safely.",
+    lead: "Local is the folder on your computer. Remote is the copy on the internet. Make a project, save snapshots, send them up, and undo mistakes safely.",
     steps: [
       {
         id: "git-setup",
@@ -445,6 +448,7 @@ export const tabs = [
       },
     ],
   },
+  examplesTab,
   {
     id: "index",
     label: "Look it up",
